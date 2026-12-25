@@ -10619,6 +10619,68 @@ window.FQBattleGlue={GATE:GATE,STOP:STOP,prepStories:prepStories,slotsAt:slotsAt
 })();
 </script>
 <script>window.FQ_INF=1;/* ตั๋วสุ่มไม่จำกัดชั่วคราว */</script>
+<style id="fq-gui">/* หน้าตู้ + สรุปผล (source/gacha_ui) */
+#fqg .res.sum3{display:block;background:#10152b;padding:0}
+#fqg .g3s{position:absolute;inset:0;container-type:size;display:flex;flex-direction:column;font-family:Kanit,sans-serif;color:#fff;background:linear-gradient(160deg,#1a2246,#0e1226)}
+#fqg .g3s header{flex:none;display:flex;align-items:baseline;gap:8px 18px;padding:max(10px,2.2cqh) max(18px,3cqw) 0;flex-wrap:wrap}
+#fqg .g3s h2{margin:0;font:600 clamp(20px,4.6cqh,34px)/1.3 Kanit}#fqg .g3s header p{margin:0;font-size:clamp(15px,3cqh,22px);color:#c9d2f3;display:flex;align-items:center}#fqg .g3s header p b{color:#fff;margin:0 .3em;font-weight:600}#fqg .g3s header i{width:1px;height:.9em;background:#6a78ac;margin:0 .8em}
+#fqg .g3s main{width:100%;max-width:none;margin:0;box-sizing:border-box;flex:1;min-height:0;padding:max(8px,1.8cqh) max(18px,3cqw);display:flex;flex-direction:column;gap:max(8px,1.6cqh);justify-content:center}
+#fqg .g3s footer{flex:none;display:flex;justify-content:center;gap:14px;padding:max(8px,1.4cqh) 18px max(12px,2.4cqh);background:#0a0e1e}
+#fqg .g3s footer button{min-width:min(210px,40cqw);min-height:46px;padding:0 24px;border:0;border-radius:10px;font:600 clamp(17px,3cqh,22px) Kanit;cursor:pointer;background:#fff;color:#17203f}#fqg .g3s footer .ag{background:#ffd23f;color:#2a1c00}
+#fqg .g3s .g{flex:0 1 auto;height:100%;max-height:calc(var(--rw)*300px);display:grid;grid-template-columns:repeat(var(--n),minmax(0,230px));grid-template-rows:repeat(var(--rw),minmax(0,1fr));gap:max(8px,1.5cqh);justify-content:center}
+#fqg .g3s .c{--t:#4b4a78;--u:#312f57;position:relative;overflow:hidden;min-width:0;border-radius:10px;background:linear-gradient(170deg,var(--t),var(--u));animation:g3in .3s var(--d) both}@keyframes g3in{from{opacity:0;transform:translateY(12px)}}
+#fqg .g3s .c.r4{--t:#a45cf5;--u:#5a22a8}#fqg .g3s .c.r5{--t:#ffd04a;--u:#c17a08}#fqg .g3s .c.r6{--t:#ff5b63;--u:#a80f26}
+#fqg .g3s .c img{position:absolute;left:50%;top:6%;transform:translateX(-50%);max-width:none;height:200%}
+#fqg .g3s .c.bk img{height:auto;width:auto;top:7%;height:calc(93% - 58px);max-width:90%;object-fit:contain}
+#fqg .g3s .c b,#fqg .g3s .c small{position:absolute;left:0;right:0;z-index:2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+#fqg .g3s .c::after{content:"";position:absolute;left:0;right:0;bottom:0;height:50px;background:#0c1128e6;z-index:1}
+#fqg .g3s .c b{bottom:21px;font:600 clamp(14px,1.75cqw,19px)/27px Kanit;color:#fff}#fqg .g3s .c small{bottom:4px;font:400 clamp(12.5px,1.4cqw,15px)/19px Kanit;color:#c9d2f3}
+#fqg .g3s .c.ch b{font-size:clamp(17px,2.1cqw,23px)}
+#fqg .g3s .c em{position:absolute;z-index:3;right:6px;top:6px;font:600 14px/1.55 Kanit;padding:0 9px;border-radius:6px;background:#fff;color:#c01230}
+#fqg .g3s .c u{position:absolute;z-index:3;left:6px;top:6px;font:600 17px/1.5 Kanit;padding:0 8px;border-radius:6px;background:#0c1128e6;color:#fff;text-decoration:none}
+#fqg .g3s .hi{flex:1.75;min-height:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,250px));gap:max(10px,1.6cqh);justify-content:center}#fqg .g3s .hi.w2{grid-template-rows:1fr 1fr;flex:2.4}
+#fqg .g3s .hi:last-child{flex:0 1 430px}#fqg .g3s .hi .c.ch b{font-size:clamp(20px,2.5cqw,28px);line-height:32px;bottom:24px}#fqg .g3s .hi .c::after{height:58px}#fqg .g3s .hi .c.ch img{height:185%}
+#fqg .g3s .lo{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,150px));gap:max(8px,1.2cqh);justify-content:center}
+@container (orientation:portrait){#fqg .g3s .g{grid-template-columns:repeat(min(var(--n),3),minmax(0,1fr));grid-template-rows:none;grid-auto-rows:1fr;max-height:none}#fqg .g3s .lo{grid-template-columns:repeat(3,minmax(0,1fr))}#fqg .g3s footer button{min-width:0;flex:1}}
+body:has(#fqg .res.on) .fq-cwnote{display:none!important}
+
+#fqg .wp.g3{--ink:#17203f;position:absolute;inset:0;container-type:size;overflow:hidden;background:linear-gradient(120deg,#c22338,#6e0f24);font-family:Kanit,sans-serif;color:#fff}
+#fqg .wp.g3::before,#fqg .wp.g3::after{content:none}
+#fqg .wp.g3.k-std{background:linear-gradient(120deg,#e0a01c,#8a5204)}
+#fqg .g3 h1,#fqg .g3 h2,#fqg .g3 h3,#fqg .g3 p{margin:0}
+#fqg .wp.g3 .hd{position:absolute;z-index:5;left:0;right:0;top:0;height:max(50px,9cqh);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(14px,2cqw);background:#0f1530}
+#fqg .g3 h1{text-shadow:none;color:#fff;font:600 clamp(18px,3.8cqh,28px)/1.3 Kanit;white-space:nowrap}
+#fqg .wp.g3 .wtr{all:unset;display:flex;align-items:center;gap:8px}
+#fqg .wp.g3 .wtr .cur{all:unset;display:flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 8px;border-radius:8px;background:#ffffff1f;font:500 16px Kanit;white-space:nowrap}#fqg .wp.g3 .cur.pt i{font-style:normal;color:#ffd23f}
+#fqg .wp.g3 .hd button{all:unset;box-sizing:border-box;cursor:pointer;height:34px;min-width:34px;text-align:center;padding:0 11px;border-radius:8px;background:#fff;color:var(--ink);font:500 15px/34px Kanit;white-space:nowrap}
+#fqg .wp.g3 .hd .plus{height:24px;min-width:24px;line-height:24px;padding:0;background:#ffd23f}#fqg .wp.g3 .hd .wx{background:none;color:#fff;font-size:24px;padding:0 4px}#fqg .wp.g3 .hd .wq{border-radius:50%;padding:0;font-weight:600}
+#fqg .wp.g3 .wl{all:unset;position:absolute;z-index:4;left:0;top:max(50px,9cqh);bottom:0;width:19cqw;box-sizing:border-box;padding:max(10px,2cqh) max(8px,1cqw);display:flex;flex-direction:column;gap:max(8px,1.6cqh);background:#0f153066}
+#fqg .wp.g3 .wl button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:0 1 112px;min-height:56px;border-radius:10px;overflow:hidden;background:#0f1530b0;padding:0 8px 0 41%;display:flex;flex-direction:column;justify-content:center;color:#fff}
+#fqg .wp.g3 .wl button::before,#fqg .wp.g3 .wl button::after{content:none}
+#fqg .wp.g3 .wl button span{position:absolute;inset:0 auto 0 0;width:38%;background-color:#d02a3f;background-size:cover;background-position:50% 20%}#fqg .wp.g3 .wl .t-book span{background-size:auto 84%!important;background-position:50%!important;background-repeat:no-repeat}#fqg .wp.g3 .wl .t-std span{background-color:#e0a01c}
+#fqg .wp.g3 .wl b{font:600 clamp(15px,1.75cqw,21px)/1.35 Kanit;white-space:nowrap}#fqg .wp.g3 .wl small{font:400 clamp(13px,1.35cqw,16px)/1.35 Kanit;opacity:.85;white-space:nowrap}
+#fqg .wp.g3 .wl button.on{background:#fff;color:var(--ink)}
+#fqg .g3 .gart{position:absolute;z-index:1;left:19cqw;width:35cqw;top:max(50px,9cqh);bottom:0;overflow:hidden}
+#fqg .g3 .gart img{position:absolute;left:50%;top:3%;height:135%;transform:translateX(-50%);max-width:none;animation:g3in2 .35s both}@keyframes g3in2{from{opacity:0}}#fqg .g3 .gart img.bk{top:10%;height:68%}
+#fqg .g3 .gart .nm{all:unset;position:absolute;left:0;right:0;bottom:0;padding:44px 18px 14px;background:linear-gradient(transparent,#0f1530e0 55%);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}#fqg .wp.g3 .gart .nm b{font:600 clamp(26px,6cqh,46px)/1.2 Kanit;background:none;padding:0}#fqg .wp.g3 .gart .nm small{display:flex;align-items:center;gap:5px;font:400 clamp(15px,3cqh,20px) Kanit;background:none;padding:0;margin:0}#fqg .g3 .gart .nm i{font-style:normal;display:flex}#fqg .g3 .gart .nm svg{width:1.2em;height:1.2em}
+#fqg .wp.g3 .wc{all:unset;box-sizing:border-box;position:absolute;z-index:3;left:54cqw;right:0;top:max(50px,9cqh);bottom:max(72px,14cqh);padding:max(8px,1.8cqh) max(18px,2.4cqw);background:#f6f7fb;color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:max(3px,1.2cqh);overflow:auto;scrollbar-width:none}
+#fqg .wp.g3 .wc::before{content:none}
+#fqg .wp.g3 .wc h2{font:600 clamp(20px,4.8cqh,36px)/1.25 Kanit;color:var(--ink)}#fqg .wp.g3 .wc p{margin:0;font:400 clamp(15px,2.9cqh,20px)/1.4 Kanit;color:#3b4567}#fqg .wp.g3 .wc p b{color:#c01230;font-weight:600}#fqg .wp.g3 .wc .su{margin-top:-4px}
+#fqg .wp.g3 .wc h3{font:500 clamp(14px,2.5cqh,17px)/1.4 Kanit;color:#5a6488}
+#fqg .g3 .pts3{display:grid;gap:max(3px,.8cqh)}
+#fqg .wp.g3 .pt{--t:#d8243c}#fqg .wp.g3 .pt.r5{--t:#d08a00}#fqg .wp.g3 .pt.r4{--t:#8238d6}
+#fqg .g3 .pts3 .pt{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:10px;font:500 clamp(16px,3.1cqh,21px)/1.35 Kanit;color:var(--t)}#fqg .g3 .pts3 .pt b{font-weight:600;color:var(--ink)}#fqg .g3 .pts3 .pt i{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--t) var(--w),#d5d9e8 0)}
+#fqg .g3 .f3>div{display:flex;gap:8px;margin-top:3px}#fqg .g3 .f3>div>div{flex:0 1 74px;min-width:0;text-align:center}#fqg .g3 .f3 span{display:block;height:clamp(42px,10cqh,76px);border-radius:8px;background-color:#eab02c;background-size:cover;background-position:50% 20%}#fqg .g3 .f3 b{display:block;font:500 clamp(13px,2.3cqh,16px)/1.4 Kanit;white-space:nowrap}#fqg .g3 .f3 .bb{opacity:.55}#fqg .g3 .f3 .bb.on{opacity:1}#fqg .g3 .f3 .bb img{height:clamp(38px,9cqh,70px);display:block;margin:auto}#fqg .g3 .f3 .bb.on b{color:#c01230}
+#fqg .wp.g3 .wc .wb{all:unset;display:flex;gap:7px}#fqg .wp.g3 .wc .wb button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 auto;text-align:center;min-height:36px;padding:0 6px;border-radius:8px;background:#e2e6f3;color:var(--ink);font:500 clamp(14px,1.5cqw,17px)/36px Kanit;white-space:nowrap}#fqg .wp.g3 .wc .wb .ldr{background:#c01230;color:#fff}
+#fqg .wp.g3 .wpb{all:unset;box-sizing:border-box;position:absolute;z-index:4;left:54cqw;right:0;bottom:0;height:max(72px,14cqh);display:flex;gap:10px;padding:max(9px,1.8cqh) max(18px,2.4cqw);background:#0f1530}
+#fqg .wp.g3 .wpb button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;border-radius:10px;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center}#fqg .wp.g3 .wpb button[data-n="10"]{flex:1.35;background:#ffd23f}
+#fqg .wp.g3 .wpb b{font:600 clamp(17px,3.4cqh,24px)/1.25 Kanit}#fqg .wp.g3 .wpb button span{all:unset;display:flex;align-items:center;gap:4px;font:400 clamp(14px,2.5cqh,17px)/1.3 Kanit}
+#fqg .wp.g3 button:focus-visible,#fqg .g3s button:focus-visible{outline:3px solid #2b7bff;outline-offset:2px}#fqg .wp.g3 button:active,#fqg .g3s button:active{filter:brightness(.92)}
+@container (orientation:portrait){#fqg .wp.g3 .wl{width:auto;right:0;bottom:auto;height:74px;flex-direction:row}#fqg .wp.g3 .wl button{flex:1}#fqg .g3 .gart{left:0;width:100cqw;top:124px;bottom:58cqh}#fqg .wp.g3 .wc{left:0;top:42cqh}#fqg .wp.g3 .wpb{left:0}#fqg .wp.g3 .hd h1,#fqg .wp.g3 .hd .wf,#fqg .wp.g3 .hd .wshop{display:none}}
+@media (prefers-reduced-motion:reduce){#fqg .g3s .c,#fqg .g3 .gart img{animation:none}}
+#fqg .wp.g3 .wpb .tx{flex:none;margin:0 7px 0 0}#fqg .g3s .hi+.lo{max-height:230px}
+</style>
+<script>window.FQ_GLOOK="a";</script>
 <script id="fq-cu">
 /* ===== FQCU · หน้าอัปตัวละคร + หน้าจัดทีม การ์ดสีเต็มตามระดับ (v126) =====
    ส่วนกลาง: สีธาตุ ไอคอน ระดับ การ์ด และหน้าจัดทีม  ·  หน้าอัปอยู่ใน charwin_ui.js */
@@ -11042,7 +11104,7 @@ window.FQBattleGlue={GATE:GATE,STOP:STOP,prepStories:prepStories,slotsAt:slotsAt
   const R5 = RED, STD5 = STDG; // old names still used below
   const TIX = 160, RP = 300; /* dev 2026-12-24: แดงการันตี 300 · หลุดเรทเป็นตัวอื่นได้ 1 ครั้ง (50/50) แล้วครั้งถัดไปได้ตัวที่เลือกแน่นอน */
   const ELS = ["สื่อสาร", "วางแผน", "สื่อ", "ตัวเลข", "ช่าง", "ดิจิทัล", "ผู้นำ"], RBK = (e) => BOOKS().find(k => k.r == "r" && k.el == e) || BOOKS().find(k => k.r == "r") || {};
-  const bookImg = (k) => bookSvg(k.col || "#ff5a66", "", k.el);
+  const bookImg = (k) => bookSvg(k.col || "#ff5a66", k.id || "", k.el);
   const PB = (sk) => BOOKS().filter(k => k.r == "p" && !!k.sk == !!sk); /* รอบ 3: ของต่ำสุดในตู้คือสมุดภาพสีม่วง */
   const EG = { "สื่อสาร": "◉", "วางแผน": "◆", "สื่อ": "✿", "ตัวเลข": "Σ", "ช่าง": "⚙", "ดิจิทัล": "</>", "ผู้นำ": "✦" };
   const rar = (id) => RED.includes(id) ? 6 : GOLD.includes(id) ? 5 : 4;
@@ -11052,7 +11114,8 @@ window.FQBattleGlue={GATE:GATE,STOP:STOP,prepStories:prepStories,slotsAt:slotsAt
     if (!s.w) { s.w = 1; s.tix = 10; s.stix = 0; s.star = (s.shard || 0); s.pity = 0; s.hist = []; }
     if (s.w < 2) { s.w = 2; const o = s.bp || {}, cv = (x) => x ? { p6: x.n || 0, p5: x.p5 || 0, p4: x.p4 || 0, n: x.n || 0 } : null; s.bp = { lim: cv(o.ev), std: cv(o.std) }; if (!s.bp.lim) delete s.bp.lim; if (!s.bp.std) delete s.bp.std; s.lead = LEAD0.slice(); } /* keep old pity: event banner -> red banner */
     s.bp = s.bp || {}; ["lim", "book", "std"].forEach(k => { if (!s.bp[k]) s.bp[k] = { p6: 0, p5: 0, p4: 0, n: 0 }; }); if (!s.lead) s.lead = LEAD0.slice(); if (!ELS.includes(s.bel)) s.bel = "ผู้นำ"; return s; }
-  const bookSvg = (col, t, el) => { const ic = el && window.FQBattle && FQBattle.TI && FQBattle.TI[el] ? FQBattle.TI[el].replace(/^<svg[^>]*>|<\/svg>$/g, "") : '<path d="M12 2l2.900 6.600 7.100.7-5.400 4.700 1.700 7L12 17.300 5.700 21l1.700-7L2 9.300l7.100-.7z"/>'; return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><linearGradient id="g" x1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#1a0a18"/></linearGradient></defs><path d="M70 372h196V44" fill="none" stroke="#f3ead6" stroke-width="12"/><rect x="40" y="24" width="220" height="342" rx="12" fill="url(#g)" stroke="#ffe3b0" stroke-width="5"/><rect x="40" y="24" width="30" height="342" rx="10" fill="#0005"/><circle cx="164" cy="170" r="66" fill="#0004" stroke="#ffe3b0" stroke-width="4"/><g transform="translate(120 126) scale(3.7)" fill="none" stroke="#ffe3b0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</g><path d="M104 282h120M124 304h80" stroke="#ffe3b0" stroke-width="5" stroke-linecap="round"/></svg>`); };
+  const BGL = {"g_note": "<path d=\"M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3\"/>", "g_thin": "<path d=\"M5 6h14M5 11h14M5 16h8\"/>", "g_first": "<path d=\"M5 21V3M5 4h13l-3 4 3 4H5\"/>", "g_moat": "<path d=\"M2 9q2.500-3 5 0t5 0 5 0 5 0M2 15q2.500-3 5 0t5 0 5 0 5 0\"/>", "g_food": "<path d=\"M3 11h18a9 9 0 01-18 0zM8 7q-1-2 0-4M12 7q-1-2 0-4M16 7q-1-2 0-4\"/>", "g_rain": "<path d=\"M3 12a9 9 0 0118 0zM12 12v7a2 2 0 01-4 0\"/>", "g_club": "<circle cx=\"8\" cy=\"8\" r=\"3\"/><circle cx=\"16\" cy=\"8\" r=\"3\"/><path d=\"M2 20q0-7 6-7 4 0 4 4 0-4 4-4 6 0 6 7\"/>"};
+  const bookSvg = (col, t, el) => { const ic = BGL[t] ? BGL[t] : el && window.FQBattle && FQBattle.TI && FQBattle.TI[el] ? FQBattle.TI[el].replace(/^<svg[^>]*>|<\/svg>$/g, "") : '<path d="M12 2l2.900 6.600 7.100.7-5.400 4.700 1.700 7L12 17.300 5.700 21l1.700-7L2 9.300l7.100-.7z"/>'; return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><linearGradient id="g" x1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#1a0a18"/></linearGradient></defs><path d="M70 372h196V44" fill="none" stroke="#f3ead6" stroke-width="12"/><rect x="40" y="24" width="220" height="342" rx="12" fill="url(#g)" stroke="#ffe3b0" stroke-width="5"/><rect x="40" y="24" width="30" height="342" rx="10" fill="#0005"/><circle cx="164" cy="170" r="66" fill="#0004" stroke="#ffe3b0" stroke-width="4"/><g transform="translate(120 126) scale(3.7)" fill="none" stroke="#ffe3b0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</g><path d="M104 282h120M124 304h80" stroke="#ffe3b0" stroke-width="5" stroke-linecap="round"/></svg>`); };
   let banner = 0, wlTop = 0;
   const BIMG = (b) => b.kind == "book" ? bookImg(RBK(b.el)) : C.img(b.f5);
   const BFB = (b) => b.kind == "book" ? `background-image:url('${bookImg(RBK(b.el))}');background-size:contain;background-repeat:no-repeat;background-position:50%` : FB(b.f5);
@@ -11094,7 +11157,7 @@ window.FQBattleGlue={GATE:GATE,STOP:STOP,prepStories:prepStories,slotsAt:slotsAt
     const out = rs.map(o => grant(s, o)); if (window.FQ3) FQ3._pulled = 1;
     out.forEach(o => s.hist.push({ b: b.kind, t: Date.now(), r: o.r, x: o.id || o.book || o.item }));
     if (s.hist.length > 300) s.hist = s.hist.slice(-300);
-    save(s); seq(out);
+    save(s); seq(out, n);
   }
   function confirmBuy(need, pts, key, after) {
     const M = root.querySelector(".mod"); M.innerHTML = `<div class="box"><h3>แลกบัตรสุ่ม</h3><p>${key == "tix" ? "บัตรนัดพิเศษ" : "ตั๋วม่วง"}ไม่พอ ใช้ <b>${pts} คะแนน</b> แลก ${need} ใบ (ใบละ ${TIX}) แล้วสุ่มเลยไหม?</p><div class="bt"><button class="n">ยกเลิก</button><button class="y">ตกลง</button></div></div>`;
@@ -11164,38 +11227,39 @@ window.FQBattleGlue={GATE:GATE,STOP:STOP,prepStories:prepStories,slotsAt:slotsAt
     const P = s.bp[b.kind], key = b.kind == "std" ? "stix" : "tix", c10 = b.kind == "std" && (P.n || 0) < 50 ? 8 : 10;
     const ev = b.kind != "std", tk = '<i class="tx ' + (ev ? "ev" : "sd") + '"></i>', star = (x, y, k, f) => '<path fill="' + f + '" transform="translate(' + x + ' ' + y + ') scale(' + k + ')" d="M0-50C3-12 12-3 50 0 12 3 3 12 0 50-3 12-12 3-50 0-12-3-3-12 0-50z"/>';
     const thumb = (x, i) => '<button class="' + (i == banner ? "on" : "") + '" data-i="' + i + '" aria-label="' + x.n + '" title="' + x.n + '" style="--c:' + (x.r == 6 ? "#ff5a66" : TC[elOf({ id: x.f5 })] || "#aaa") + '">' + (x.kind == "std" ? STD5.map(id => '<span class="t3" style="' + FB(id) + '"></span>').join("") : '<span style="' + BFB(x) + '"></span>') + '<em>' + (x.kind == "std" ? "ถาวร" : x.kind == "book" ? "สมุดภาพ" : nameOf(x.f5) + (s.own.includes(x.f5) ? " ✓" : "")) + '</em></button>';
-    B.innerHTML = `<div class="wp v2" style="--c:${col}">
-      <div class="wbg" style="background-image:url('${BIMG(b)}')"></div>
-      <div class="wfr"><img class="gh" src="${BIMG(b)}" alt=""></div>
-      <svg class="wsv" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wg1"><stop offset="0" stop-color="#7ff5e0"/><stop offset=".35" stop-color="#fff3a8"/><stop offset=".7" stop-color="#ffc94a"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="wg2"><stop offset="0" stop-color="#ff9ad5" stop-opacity=".2"/><stop offset=".5" stop-color="#ff6f9f"/><stop offset="1" stop-color="#ffe0c8"/></linearGradient><linearGradient id="wg3"><stop offset="0" stop-color="var(--c)" stop-opacity=".1"/><stop offset=".6" stop-color="var(--c)"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
-        <g fill="var(--c)"><path opacity=".55" d="M930 250L1090 190 1010 330z"/><path opacity=".4" d="M900 420L1060 400 1000 520 920 500z"/><path opacity=".5" d="M40 170L130 60 110 210z"/><path opacity=".35" d="M250 40L390-50 340 70z"/><path fill="#fff" opacity=".5" d="M960 590L1010 560 1000 640z"/><path fill="#fff" opacity=".4" d="M200 250L240 215 238 285z"/></g>
-        <path fill="url(#wg3)" opacity=".85" d="M-30 470C180 210 560 20 1060-30 700 80 330 250-30 470z"/><path fill="url(#wg1)" d="M-10 700C20 380 360 80 900 40 480 150 170 390 60 760 40 790-14 760-10 700z"/><path fill="url(#wg2)" opacity=".9" d="M330 640C200 520 520 250 860 290 1020 320 960 520 640 640 860 500 900 380 780 350 560 320 330 500 330 640z"/>
-        <g stroke="#fff" stroke-width="7" opacity=".55">${Array.from({ length: 16 }, (_, k) => '<path d="M' + (90 + k * 17) + ' ' + (640 + k * 5) + 'l' + (60 + k * 3) + ' 74"/>').join("")}</g>${star(640, 90, 1.5, "#ffd9a0")}${star(730, 60, .8, "#fff")}${star(210, 170, .8, "#ffd0f0")}${star(860, 170, .55, "#d6fff4")}</svg>
-      <img class="wch${bk ? " bkc" : ""}" src="${BIMG(b)}" alt="${f.n || ""}">
-      <svg class="wsv ft" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true"><path fill="url(#wg1)" opacity=".92" d="M60 760C240 800 700 790 930 560 800 760 420 860 60 760z"/><path fill="url(#wg2)" opacity=".8" d="M420 735C640 740 860 640 900 500 890 680 640 790 420 735z"/>${star(520, 742, .55, "#fff")}${star(330, 560, .5, "#fff6c8")}</svg>
-      <div class="wtl"><i>✦</i><div><small>สุ่มเพื่อน</small><b>${b.n}</b></div></div>
-      <div class="wtr"><div class="cur" title="${ev ? "บัตรนัดพิเศษ" : "ตั๋วม่วง"}">${tk}${window.FQ_INF ? "999+" : s[key]}</div><div class="cur pt" title="คะแนน"><i>★</i>${s.pts.toLocaleString()}${window.FQ_INF ? "" : '<button class="plus" aria-label="แลกบัตร">+</button>'}</div><button class="wq" aria-label="อธิบายระบบกาชา">?</button><button class="wx" aria-label="ปิด">✕</button></div>
-      <button class="wf">⚔ ฟาร์มคะแนน</button>
-      <div class="wl">${BS.map(thumb).join("")}</div>
-      <div class="wc"><div class="tag${ev ? " red" : ""}">${bk ? "ตู้สมุดภาพลิมิเต็ด" : ev ? "ตู้ลิมิเต็ด · ตัวแดง" : "ตู้ถาวร"}</div><h2>${b.n}</h2><div class="tm">${b.kind == "lim" ? "◷ เลือกหัวหน้าห้องได้ตลอด" : bk ? "◷ เลือกธาตุได้ตลอด" : "◷ ถาวร"}</div>
-        <p>${b.kind == "std" ? "ไม่มีตัวแดง · " : `การันตี${bk ? "สมุด" : "ตัว"}<b class="rd">แดง</b> ครั้งที่ <b>${RP}</b> · `}การันตี${bk ? "สมุด" : "ตัว"}<b class="gd">ทอง</b> ทุก <b>100</b> · <b class="pu">ม่วง</b>ขึ้นไปทุก <b>10</b></p><p>${b.kind == "lim" ? "ตัวทองในตู้นี้ = เพื่อน" + ROOMN[b.f5] : bk ? "สมุดแดงใส่ได้ทุกคน ธาตุตรงกันสกิลแรงขึ้น" : "ตัวทอง: กร พิม เมษา · 50 ครั้งแรก สุ่ม 10 ครั้งใช้ <b>8</b> ใบ"}</p>
-        ${ev ? `<div class="gt"><i style="--w:${Math.min(100, P.p6 / RP * 100)}%"></i><span>นับแล้ว <b>${P.p6}</b> / ${RP}</span><em class="${P.g ? "ok" : ""}">${P.g ? `แดงครั้งหน้าได้${bk ? "ธาตุ" : "คน"}ที่เลือกแน่นอน` : "หลุดเรทได้ 1 ครั้ง"}</em></div>` : ""}<div class="f4${bk ? " bks" : ""}">${bk ? BOOKS().filter(k => k.r == "r").map(k => `<div role="img" aria-label="${k.n}" title="${k.n}" class="${k.el == b.el ? "on" : ""}" style="background-image:url('${bookImg(k)}');--c:#ff5a66"></div>`).join("") : b.f4.map(id => `<div role="img" aria-label="${nameOf(id)}" title="${nameOf(id)}" style="${FB(id)};--c:#ffd76a"><b>${nameOf(id)}</b></div>`).join("")}</div></div>
-      <div class="wb"><button class="det">ดูรายละเอียด</button>${bk ? "" : '<button class="tri">ทดลองตัวละคร</button>'}${b.kind == "lim" ? '<button class="ldr">⇄ เปลี่ยนหัวหน้าห้อง</button>' : bk ? '<button class="ldr">⇄ เลือกธาตุ</button>' : ""}</div>
-      <div class="nm"><button class="mg" aria-label="ดูสกิล">⌕</button><div><b><i>${EG[el] || "✦"}</i>${f.n || ""}</b><span class="st${b.r == 6 ? " s6" : ""}">${"★".repeat(b.r)}</span><small>${b.sub}</small></div></div>
-      <button class="wshop"><i><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M8 7V6a4 4 0 018 0v1h3l1 14H4L5 7zm1.600 0h4.800V6a2.400 2.400 0 00-4.800 0zM12 11l-2.500 3 2.500 3 2.500-3z"/></svg></i>ร้านแลก<small>✧ ${s.star}</small></button>
-      <div class="wpb"><button data-n="1"><span>${tk}× 1</span>สุ่ม ×1</button><button data-n="10"><span>${tk}× ${c10}</span>สุ่ม ×10</button></div></div>`;
+    /* หน้าตู้แบบใหม่ (source/gacha_ui): แท็บตู้ซ้าย · ภาพกลาง · ข้อมูลขวา · ชื่อ class เดิมเก็บไว้ให้บทสอนชี้ถูก */
+    const U = bk ? "สมุด" : "ตัว", left = (c, n, m, t) => `<div class="pt ${c}"><span>${t}</span><b>อีก ${Math.max(1, m - n)} ครั้ง</b><i style="--w:${Math.min(100, n / m * 100)}%"></i></div>`;
+    const G4 = bk ? BOOKS().filter(k => k.r == "r").map(k => `<div class="bb${k.el == b.el ? " on" : ""}"><img src="${bookImg(k)}" alt=""><b>${k.el}</b></div>`).join("") : b.f4.map(id => `<div><span style="${FB(id)}"></span><b>${nameOf(id)}</b></div>`).join("");
+    B.innerHTML = `<div class="wp g3 k-${b.kind}">
+      <div class="gart"><img class="${bk ? "bk" : ""}" src="${BIMG(b)}" alt="${f.n || ""}"><div class="nm"><b>${f.n || ""}</b><small><i>${EG[el] || "✦"}</i>ธาตุ${el}</small></div></div>
+      <div class="hd"><h1>สุ่มเพื่อน</h1><div class="wtr"><div class="cur" title="${ev ? "บัตรนัดพิเศษ" : "ตั๋วม่วง"}">${tk}${window.FQ_INF ? "999+" : s[key]}</div><div class="cur pt" title="คะแนน"><i>★</i>${s.pts.toLocaleString()}${window.FQ_INF ? "" : '<button class="plus" aria-label="แลกบัตร">+</button>'}</div><button class="wf">ฟาร์มคะแนน</button><button class="wshop">ร้านแลก ✧${s.star}</button><button class="wq" aria-label="อธิบายระบบกาชา">?</button><button class="wx" aria-label="ปิด">✕</button></div></div>
+      <div class="wl">${BS.map((x, i) => `<button class="${i == banner ? "on" : ""} t-${x.kind}" data-i="${i}"><span style="${BFB(x)}"></span><b>${x.kind == "std" ? "ตู้ถาวร" : x.kind == "book" ? "ตู้สมุด" : "ตู้ตัวแดง"}</b><small>${x.kind == "std" ? "เพื่อนทั่วไป" : x.kind == "book" ? "ธาตุ" + x.el : nameOf(x.f5)}</small></button>`).join("")}</div>
+      <div class="wc"><h2>${b.n}</h2><p class="su">${b.kind == "lim" ? `ลุ้น <b>${f.n}</b> จาก${ROOMN[b.f5]}` : bk ? `ลุ้นสมุดแดงธาตุ<b>${b.el}</b>` : "ได้เพื่อนทั่วไป ไม่มีตัวแดง"}</p>
+        <div class="pts3"><h3>ได้แน่นอนภายใน</h3>${ev ? left("r6", P.p6, RP, U + "แดง") : ""}${left("r5", P.p5, 100, U + "ทอง")}${left("r4", P.p4, 10, U + "ม่วง")}</div>
+        <p class="nt">${b.kind == "std" ? ((P.n || 0) < 50 ? "50 ครั้งแรก สุ่ม 10 ครั้งใช้แค่ 8 ใบ" : "สุ่มครบ 10 ครั้งได้ตัวม่วงขึ้นไป") : P.g ? `${U}แดงครั้งหน้าเป็น${bk ? "ธาตุ" : "คน"}ที่เลือกแน่นอน` : `${U}แดงครั้งแรกมีโอกาสครึ่งหนึ่งเป็น${bk ? "ธาตุ" : "คน"}ที่เลือก`}</p>
+        <div class="f3"><h3>${bk ? "สมุดแดงในตู้นี้" : "ตัวทองในตู้นี้"}</h3><div>${G4}</div></div>
+        <div class="wb"><button class="det">รายละเอียด</button>${bk ? "" : `<button class="mg">ดูสกิล</button><button class="tri">ทดลองเล่น</button>`}${ev ? `<button class="ldr">${bk ? "เปลี่ยนธาตุ" : "เปลี่ยนตัวแดง"}</button>` : ""}</div></div>
+      <div class="wpb"><button data-n="1"><b>สุ่ม 1 ครั้ง</b><span>${tk}1 ใบ</span></button><button data-n="10"><b>สุ่ม 10 ครั้ง</b><span>${tk}${c10} ใบ</span></button></div></div>`;
     const WL = B.querySelector(".wl"); WL.scrollTop = wlTop; WL.onscroll = () => { wlTop = WL.scrollTop; }; B.querySelectorAll(".wl button").forEach(x => x.onclick = () => { banner = +x.dataset.i; draw(); });
     B.querySelector(".wx").onclick = close; B.querySelector(".wf").onclick = () => { tab = "farm"; draw(); }; const pb = B.querySelector(".plus"); if (pb) pb.onclick = buyTix; B.querySelector(".wshop").onclick = shop;
-    B.querySelector(".det").onclick = details; if (B.querySelector(".tri")) B.querySelector(".tri").onclick = trial; B.querySelector(".mg").onclick = () => { if (!bk) skills(b.f5); }; if (B.querySelector(".ldr")) B.querySelector(".ldr").onclick = () => bk ? elem() : leader(b.slot); B.querySelector(".wq").onclick = () => window.FQ3 && FQ3.gGuide();
+    B.querySelector(".det").onclick = details; if (B.querySelector(".tri")) B.querySelector(".tri").onclick = trial; if (B.querySelector(".mg")) B.querySelector(".mg").onclick = () => skills(b.f5); if (B.querySelector(".ldr")) B.querySelector(".ldr").onclick = () => bk ? elem() : leader(b.slot); B.querySelector(".wq").onclick = () => window.FQ3 && FQ3.gGuide();
     B.querySelectorAll(".wpb button").forEach(x => x.onclick = () => wpull(+x.dataset.n));
   }
   /* pull sequence: meteor → one-by-one reveal → summary */
-  function seq(out) {
+  function seq(out, again) {
     const R = root.querySelector(".res"), best = Math.max(...out.map(o => o.r)); let i = -1, t = 0;
     const sfx = (k) => { try { if (window.FQSFX) FQSFX.play(k); } catch (e) { } };
-    const summary = () => { clearTimeout(t); R.className = "res on sum"; R.innerHTML = `<div class="sg">${out.map((o, k) => { const h = o.id && H().find(x => x.id == o.id);
-        return `<div class="sc r${o.r}" style="--d:${k * 60}ms;--c:${h ? TC[elOf(h)] || "#888" : "#6b8cff"}">${h ? `<img src="${C.img(h.id)}" alt="">` : o.book ? `<img class="bk" src="${bookImg(BOOKS().find(k => k.id == o.book) || {})}" alt="">` : `<div class="it">✧</div>`}<div class="lb"><span>${"★".repeat(o.r)}</span><b>${h ? h.n : o.item}</b>${o.nw ? "<em>ใหม่</em>" : o.st ? `<small>✧ +${o.st}</small>` : ""}</div></div>`; }).join("")}</div><div class="act"><button class="g ok">ตกลง</button></div>`;
-      R.querySelector(".ok").onclick = () => { R.className = "res"; draw(); }; };
+    /* สรุปผลแบบใหม่ (source/gacha_ui) · เรียงหายากก่อน · ปุ่มอยู่คนละแถบกับการ์ด */
+    const summary = () => { clearTimeout(t); const B2 = window.FQ_GLOOK == "b", W = (o) => o.id && H().find(x => x.id == o.id);
+      const it = out.map((o, k) => ({ o, k, h: W(o) })).sort((a, b) => b.o.r - a.o.r || !!b.h - !!a.h || (b.o.nw || 0) - (a.o.nw || 0) || a.k - b.k);
+      let st = 0; out.forEach(o => st += o.st || 0); const ppl = it.filter(x => x.h).length, bks = it.length - ppl;
+      const card = (x, i, n) => { const o = x.o, h = x.h, nm = h ? h.n : o.r > 3 ? o.item : String(o.item).replace(/^สมุด(ภาพ)?/, ""); return `<div title="${h ? h.n : o.item}" class="c r${o.r}${h ? " ch" : " bk"}" style="--d:${i * 45}ms">${h ? `<img src="${C.img(h.id)}" alt="">` : `<img src="${bookImg(BOOKS().find(k => k.id == o.book) || {})}" alt="">`}${n > 1 ? `<u>×${n}</u>` : ""}${o.nw ? "<em>ใหม่</em>" : ""}<b>${nm}</b><small>${o.nw ? (h ? "เพื่อนใหม่" : "เล่มใหม่") : h && o.dup ? `ดาวสนิท ${o.dup} · ✧+${o.st}` : `ซ้ำ ✧+${x.st || o.st}`}</small></div>`; };
+      let body; if (!B2) body = `<div class="g" style="--n:${Math.min(5, it.length)};--rw:${it.length > 5 ? 2 : 1}">${it.map((x, i) => card(x, i, 1)).join("")}</div>`;
+      else { const hi = it.filter(x => x.o.r > 3), lo = []; it.filter(x => x.o.r < 4).forEach(x => { const p = lo.find(y => y.o.book == x.o.book); if (p) { p.n++; p.st += x.o.st || 0; if (x.o.nw) p.o = x.o; } else lo.push({ o: x.o, h: x.h, k: x.k, n: 1, st: x.o.st || 0 }); });
+        body = `<div class="hi${hi.length > 5 ? " w2" : ""}" style="--n:${hi.length > 5 ? Math.ceil(hi.length / 2) : hi.length}">${hi.map((x, i) => card(x, i, 1)).join("")}</div>${lo.length ? `<div class="lo" style="--n:${lo.length}">${lo.map((x, i) => card(x, hi.length + i, x.n)).join("")}</div>` : ""}`; }
+      R.className = "res on sum3"; R.innerHTML = `<div class="g3s${B2 ? " lb" : " la"}"><header><h2>สุ่ม ${out.length} ครั้ง</h2><p>${[ppl ? `ตัวละคร <b>${ppl}</b> คน` : "", bks ? `สมุด <b>${bks}</b> เล่ม` : "", st ? `แสงดาว <b>+${st}</b>` : ""].filter(Boolean).join("<i></i>")}</p></header><main>${body}</main><footer><button class="ok">ตกลง</button>${again ? `<button class="ag">สุ่มอีก ${again} ครั้ง</button>` : ""}</footer></div>`;
+      R.querySelector(".ok").onclick = () => { R.className = "res"; draw(); };
+      const g = R.querySelector(".ag"); if (g) g.onclick = () => { R.className = "res"; draw(); wpull(again); }; };
     const next = () => { clearTimeout(t); i++; while (i < out.length && out[i].r == 3 && out.length > 1) i++; if (i >= out.length) return summary();
       const o = out[i], h = o.id && H().find(x => x.id == o.id), el = h ? elOf(h) : "", col = h ? TC[el] || "#888" : "#6b8cff";
       if (window.FQ3 && (o.r >= 4 || o.book)) { const rest = out.slice(i + 1).some(q => q.r > 3), bk = o.book && BOOKS().find(k => k.id == o.book); R.className = "res on got2"; R.innerHTML = '<div class="u3r got in">' + FQ3.pullHTML(o, rest ? 0 : 1, 2, bk ? bookImg(bk) : "") + '</div><button class="skp">ข้าม ▸▸</button>'; sfx(o.r >= 5 ? "fanfare" : "pop"); R.querySelector(".ok").onclick = next; R.querySelector(".skp").onclick = (e) => { e.stopPropagation(); summary(); }; return; }
