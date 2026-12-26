@@ -8462,7 +8462,7 @@ window.W3make = function (st, root, cfg) {
      four draw calls and no lights. Two layers: moonlight, and a grey "boss light" layer that takes the boss's own colour. */
   function nightClass() {
     const base = window.FQB_NIGHT, G = new THREE.Group(); scene.add(G); const lowQ = GQ >= 2;
-    const bossDef = (cfg.foes || []).find(f => f.boss), BOSS = { deadline: ["#ff1a2c", "23:59"], exam: ["#a35cff", ""], wallet: ["#ffb02a", ""], rumor: ["#ff4fb8", ""], future: ["#3fd6ff", ""], reaper: ["#c43cff", ""] };
+    const bossDef = (cfg.foes || []).find(f => f.boss), BOSS = { deadline: ["#ff1a2c", "23:59"], exam: ["#a35cff", "F"], wallet: ["#ffb02a", "PAY"], rumor: ["#ff4fb8", "LIE"], future: ["#3fd6ff", "?"], reaper: ["#c43cff", "404"] };
     const bd = bossDef && BOSS[bossDef.id], uCol = { value: new THREE.Color(0, 0, 0) }, bossC = bd ? new THREE.Color(bd[0]) : null;
     const file = (n) => typeof base == "object" ? base[n] : base + n + ".webp"; /* object = pictures kept inside the one-file game */
     const f32 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
@@ -8495,7 +8495,7 @@ window.W3make = function (st, root, cfg) {
       loadTex(file("smoke")).then(t => { if (!t || !running) return; for (let i = 0; i < (lowQ ? 3 : 6); i++) { const m = new THREE.Mesh(fxGeo, new THREE.MeshBasicMaterial({ map: t, color: bd[0], transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); const sd = i % 2 ? 1 : -1, w = 4.2 + (i % 3) * .9; m.position.set(1.8 + sd * (1.6 + (i >> 1) * 1.25), 4.5 + (i % 3) * .6, -3.4 - i * .25); m.scale.set(w * sd, w * 1.35, 1); m.userData = { x: m.position.x, w, sd, ph: i * 1.7 }; G.add(m); mist.push(m); } });
       if (bd[1]) {
         /* seven-segment clock lying on the floor: bright core, coloured body, soft glow */
-        const S7 = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg" };
+        const S7 = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg", F: "aefg", P: "abefg", A: "abcefg", Y: "bcdfg", L: "def", I: "bc", E: "adefg", "?": "abge" }; /* boss3d: letters for the other bosses */
         const tex = canvasTex(1024, 384, (g) => {
           const W = 168, H = 288, T = 40, y0 = 48, seg = { a: [0, 0, 1], d: [0, H, 1], g: [0, H / 2, 1], f: [0, 0, 0], b: [W, 0, 0], e: [0, H / 2, 0], c: [W, H / 2, 0] };
           const path = (x, k) => { const [sx, sy, hz] = seg[k], L = hz ? W : H / 2, p = 5, h = T / 2; g.beginPath(); (hz ? [[p, 0], [h, -h], [L - h, -h], [L - p, 0], [L - h, h], [h, h]] : [[0, p], [h, h], [h, L - h], [0, L - p], [-h, L - h], [-h, h]]).forEach(([a, b], i) => g[i ? "lineTo" : "moveTo"](x + sx + a, y0 + sy + b)); g.closePath(); };
@@ -8662,10 +8662,136 @@ window.W3make = function (st, root, cfg) {
       const b = new THREE.Box3().setFromObject(root), s = a.h / (b.max.y - b.min.y);
       root.scale.setScalar(s); root.userData.s = s; root.userData.y0 = -b.min.y * s; root.userData.cx = -(b.max.x + b.min.x) / 2 * s;
       a.mats = []; root.traverse(o => { if (o.isMesh && o.material && o.material.isMeshToonMaterial) a.mats.push(o.material); });
-      root.traverse(o => { if (o.isMesh) { o.castShadow = true; const mp = o.material && o.material.map; if (mp && o.material.alphaTest) o.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: mp, alphaTest: o.material.alphaTest }); } }); a.mdl = root; a.mt = { atk: -1, hit: -1, ph: -1, die: -1, all: false }; a.g.add(root);
+      root.traverse(o => { if (o.isMesh) { o.castShadow = true; const mp = o.material && o.material.map; if (mp && o.material.alphaTest) o.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: mp, alphaTest: o.material.alphaTest }); } }); a.mdl = root; a.mt = { atk: -1, hit: -1, ph: -1, die: -1, all: false }; a.g.add(root); a.bid = d.id; a.parts = {}; root.traverse(o => { if (o.isMesh && o.name && !a.parts[o.name]) a.parts[o.name] = o; }); if (BANIM[d.id]) try { bossPrep(a); } catch (e) { console.warn("bossPrep", e); }
     }).catch(e => console.warn("model", d.id, e)));
   }
   const ev = (t, a0, a1) => { const x = Math.min(1, Math.max(0, (t - a0) / (a1 - a0))); return x * x * (3 - 2 * x); };
+  /* ===== boss3d (2026-12-26, dev: ทุกบอส 3D ขยับ มีสกิลเหมือน 23:59) =====
+     Each boss gets its own idle + attack part motion on top of the shared arm/cape/head sway. */
+  function bossPrep(a) {
+    const P = a.parts, spinNames = { deadline: ["clock", "rim"], wallet: ["coin225", "coin365"], future: [], reaper: ["core"], exam: ["mark"], rumor: ["crown"] }[a.bid] || [];
+    for (const n in P) { const o = P[n]; o.userData.p0 = o.position.clone(); o.userData.s0 = o.scale.clone(); }
+    spinNames.forEach(n => { const o = P[n]; if (!o) return; const g = o.geometry; g.computeBoundingBox(); const b = g.boundingBox, c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
+      g.translate(-c.x, -c.y, -c.z); o.position.add(c); o.userData.p0 = o.position.clone();
+      o.userData.ax = sz.x < sz.y && sz.x < sz.z ? "x" : sz.y < sz.z ? "y" : "z"; });
+  }
+  const BSPIN = (o, ang) => { if (o) o.rotation[o.userData.ax || "y"] = ang; };
+  const BBOB = (o, dx, dy, dz) => { if (!o || !o.userData.p0) return; o.position.set(o.userData.p0.x + dx, o.userData.p0.y + dy, o.userData.p0.z + dz); };
+  const BSC = (o, k) => { if (o && o.userData.s0) o.scale.copy(o.userData.s0).multiplyScalar(k); };
+  const BANIM = {
+    deadline(a, P, T, m) { const at = m.atk >= 0 ? Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0;
+      a.bt = (a.bt || 0) + (at ? .25 : 0); const tick = -Math.floor(T) * (Math.PI / 30) - a.bt; BSPIN(P.clock, tick); BSPIN(P.rim, tick * .2);
+      ["bell282", "bell348"].forEach((n, k) => { const o = P[n]; if (o) { o.rotation.z = Math.sin(T * (14 + k * 3)) * (.06 + .5 * at); BSC(o, 1 + .15 * at); } });
+      BSC(P.clock, 1 + .04 * Math.max(0, Math.sin(T * 6.28)) + .12 * at); },
+    exam(a, P, T, m) { const at = m.atk >= 0 ? Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0;
+      if (P.sheet) { P.sheet.rotation.y = Math.sin(T * 1.7) * .06; P.sheet.rotation.x = Math.sin(T * 2.3) * .03; }
+      ["eye240", "eye348"].forEach(n => BSC(P[n], 1 + .12 * Math.max(0, Math.sin(T * 3)) + .35 * at));
+      if (P.mark) { BBOB(P.mark, 0, .06 * Math.sin(T * 2.4) + .25 * at, 0); BSPIN(P.mark, 0); P.mark.rotation.y = at * Math.PI * 2 + Math.sin(T) * .2; BSC(P.mark, 1 + .3 * at); }
+      if (P.flame) BSC(P.flame, 1 + .04 * Math.sin(T * 9) + .1 * at); },
+    wallet(a, P, T, m) { const at = m.atk >= 0 ? Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0; a.bt = (a.bt || 0) + .03 + .3 * at;
+      BSPIN(P.coin225, a.bt); BSPIN(P.coin365, -a.bt);
+      if (P.tongue) { BBOB(P.tongue, 0, -.03 * Math.sin(T * 3), 0); BSC(P.tongue, 1 + .1 * Math.sin(T * 3) + .5 * at); }
+      if (P.bag) BSC(P.bag, 1 + .025 * Math.sin(T * 3) + .06 * at);
+      if (P.pile) BSC(P.pile, 1 + .05 * Math.sin(T * 2 + 1)); },
+    rumor(a, P, T, m) { const at = m.atk >= 0 ? Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0;
+      ["bub1", "bub2", "bub3"].forEach((n, k) => { const o = P[n]; if (!o) return; BBOB(o, .04 * Math.sin(T * 1.3 + k * 2), .08 * Math.sin(T * 2 + k * 1.7) + .3 * at, 0); o.rotation.z = Math.sin(T * 1.6 + k) * .1; BSC(o, 1 + .25 * at); });
+      if (P.crown) P.crown.rotation.y = T * .8; if (P.robe) P.robe.rotation.y = Math.sin(T * 1.2) * .05;
+      if (P.phone) BBOB(P.phone, 0, .04 * Math.sin(T * 3.1), 0); },
+    future(a, P, T, m, R) { const at = m.atk >= 0 ? Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0; a.bt = (a.bt || 0) + .008 + .08 * at;
+      const G = R.userData.groups || {}; if (G.armL) G.armL.rotation.y = Math.sin(a.bt * 3) * .5; if (G.armR) G.armR.rotation.y = -Math.sin(a.bt * 3) * .5;
+      ["orbsL", "orbsR"].forEach((n, k) => BSC(P[n], 1 + .06 * Math.sin(T * 2.5 + k * 3) + .2 * at));
+      R.position.y += .12 + .12 * Math.sin(T * 1.3); if (P.hood) BBOB(P.hood, 0, .05 * Math.sin(T * 1.9), 0); },
+    reaper(a, P, T, m, R) { const at = m.atk >= 0 ? Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0; a.bt = (a.bt || 0) + .04 + .4 * at;
+      if (P.core) { P.core.rotation.y = a.bt; BSC(P.core, 1 + .15 * Math.sin(T * 5) + .4 * at); }
+      const G = R.userData.groups || {}; if (G.armL) { G.armL.rotation.y = Math.sin(T * .9) * .35 + .4 * at; }
+      if (G.armR) { G.armR.rotation.y = -Math.sin(T * .9 + 1) * .35 - .4 * at; }
+      if (P.head) { const gl = (Math.floor(T * 3) % 7 === 0) ? .05 : 0; BBOB(P.head, gl * (Math.random() - .5), gl * (Math.random() - .5), 0); }
+      if (G.cape) G.cape.rotation.y = Math.sin(T * 1.1) * .12;
+      R.position.y += .08 * Math.sin(T * 1.5); }
+  };
+  /* ===== boss3d round 3 (dev 26 Dec 16:10): monster idle motion one by one, danger mode on phase change, a signature big move per boss ===== */
+  const MANIM = {
+    pile(a, P, T, m, R, G) { const at = m.atk >= 0 ? Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0; R.rotation.z += Math.sin(T * 3.2) * .05; R.scale.y *= 1 + .04 * Math.sin(T * 6.4) + .12 * at; R.scale.x *= 1 - .03 * Math.sin(T * 6.4); if (G.head) G.head.rotation.z = Math.sin(T * 2.4) * .12 - .3 * at; },
+    ping(a, P, T, m, R, G) { const at = m.atk >= 0 ? Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0; R.rotation.z += Math.sin(T * 5) * (.12 + .35 * at); if (G.armL) G.armL.rotation.z = .5 + Math.sin(T * 14) * .45; if (G.armR) G.armR.rotation.z = -.5 - Math.sin(T * 14) * .45; R.position.y += .1 * Math.sin(T * 2.6); },
+    pen1(a, P, T, m, R, G) { const at = m.atk >= 0 ? Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0; R.rotation.z += .25 * Math.sin(T * 2) - .6 * at; R.rotation.y += T * .6 % (Math.PI * 2) * 0 + Math.sin(T * 1.3) * .4; R.position.y += .15 * Math.sin(T * 3) - .25 * at; },
+    card(a, P, T, m, R, G) { const at = m.atk >= 0 ? Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0; R.rotation.y += Math.sin(T * 1.6) * .35 + at * Math.PI; R.position.y += .08 * Math.sin(T * 2.2); if (G.armL) G.armL.rotation.z += Math.sin(T * 4) * .2; },
+    tag(a, P, T, m, R, G) { const at = m.atk >= 0 ? Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0; R.rotation.z += Math.sin(T * 2.4) * .18 + .3 * at; if (G.armR) G.armR.rotation.z += Math.sin(T * 4) * .25; },
+    orb1(a, P, T, m, R, G) { const at = m.atk >= 0 ? Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0; R.position.y += .18 * Math.sin(T * 1.8 + a.bob); R.rotation.y += T * .7; R.scale.multiplyScalar(1 + .05 * Math.sin(T * 4) + .15 * at); },
+    coffee(a, P, T, m, R, G) { R.rotation.z += Math.sin(T * 3.6) * .07; if (G.head) G.head.rotation.z = Math.sin(T * 5) * .15; if (G.armL) G.armL.rotation.z += Math.sin(T * 3) * .3; },
+    dust(a, P, T, m, R, G) { R.position.x += .15 * Math.sin(T * .9 + a.bob); R.position.y += .12 * Math.sin(T * 1.7); R.rotation.z += Math.sin(T * 1.2) * .1; R.scale.multiplyScalar(1 + .04 * Math.sin(T * 2.5)); },
+    freebox(a, P, T, m, R, G) { const at = m.atk >= 0 ? Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0; if (G.head) { G.head.position.y = (G.head.userData.py0 ?? (G.head.userData.py0 = G.head.position.y)) + .06 * Math.max(0, Math.sin(T * 2.8)) + .35 * at; G.head.rotation.z = Math.sin(T * 2.8) * .08; } R.rotation.z += Math.sin(T * 5.6) * .03; },
+    scroll(a, P, T, m, R, G) { R.rotation.y += Math.sin(T * 1.1) * .25; R.rotation.z += Math.sin(T * 2.2) * .06; R.position.y += .1 * Math.sin(T * 1.6); },
+    snooze(a, P, T, m, R, G) { const nod = Math.max(0, Math.sin(T * .9)); if (G.head) G.head.rotation.x = .25 * nod; R.position.y += .06 * Math.sin(T * .9); if (G.armL) G.armL.rotation.z += .2 * Math.sin(T * .9); if (G.armR) G.armR.rotation.z -= .2 * Math.sin(T * .9); },
+  };
+  MANIM.pen2 = MANIM.pen1; MANIM.orb4 = (a, P, T, m, R, G) => { MANIM.orb1(a, P, T, m, R, G); R.rotation.y -= T * 1.4; };
+  for (const k in MANIM) if (!BANIM[k]) BANIM[k] = (a, P, T, m, R) => MANIM[k](a, P, T, m, R, R.userData.groups || {});
+  if (!BANIM.fake) BANIM.fake = BANIM.rumor;
+  /* danger mode: stays on the boss after a phase change */
+  let DGR_TEX = null;
+  const dgrTex = () => DGR_TEX || (DGR_TEX = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.35, "rgba(255,255,255,.45)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); return t; })());
+  function dangerAura(a) {
+    const col = a.danger >= 2 ? "#ff2bd6" : "#ff2a2a";
+    if (!a.aura) {
+      const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: dgrTex(), color: col, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      gl.position.set(0, a.h * .5, -.8); gl.scale.set(a.h * 1.35, a.h * 1.5, 1); a.g.add(gl);
+      const rg = new THREE.Mesh(new THREE.RingGeometry(a.h * .42, a.h * .5, 48), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      rg.rotation.x = -Math.PI / 2; rg.position.y = .04; a.g.add(rg); a.aura = { gl, rg, t: 0 };
+    }
+    a.aura.gl.material.color.set(col); a.aura.rg.material.color.set(col);
+  }
+  function dangerTick(a, T, dt) {
+    const A = a.aura; if (!A) return; const on = a.mdl && a.mdl.visible; A.gl.visible = A.rg.visible = on; if (!on) return;
+    A.gl.material.opacity = .14 + .07 * Math.sin(T * 6) + .06 * (a.danger - 1); A.rg.rotation.z = T * 1.5; const k = 1 + .08 * Math.sin(T * 4); A.rg.scale.set(k, k, k);
+    a.mdl.scale.multiplyScalar(1 + .05 * a.danger); A.t += dt;
+    if (A.t > .16) { A.t = 0; burst(chest(a), 2, [a.danger >= 2 ? "#ff2bd6" : "#ff3b3b", "#ffd76a"], { speed: 1.4, life: 1, size: .2, up0: 1.6, spread: a.h * .35 }); }
+  }
+  function dangerCine(a) {
+    a.danger = Math.min(2, (a.danger || 0) + 1); dangerAura(a);
+    const col = a.danger >= 2 ? "#ff2bd6" : "#ff2a2a", fx = $id("fx");
+    darken("#2a0006", 2400); domFlash(col, .55); setTimeout(() => domFlash(col, .45), 950);
+    pillar(fpos(a), col, a.h * .45, 14, 1.8, .15); shock(fpos(a), col, 5, .3); shock(fpos(a), "#ffd76a", 7, .55); shock(fpos(a), col, 9, .8);
+    burst(chest(a), 60, [col, "#ffd76a", "#ffffff"], { speed: 7, life: 1.2, size: .3, delay: .9 });
+    if (fx) {
+      const rt = fx.getRootNode(); if (rt && !rt.getElementById("dgr-css")) { const st = document.createElement("style"); st.id = "dgr-css";
+        st.textContent = ".dgr{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden;animation:dgrIn 2.6s ease forwards}.dgr .tp{position:absolute;left:-10%;right:-10%;height:7%;background:repeating-linear-gradient(-45deg,var(--c) 0 26px,#120006 26px 52px);box-shadow:0 0 22px var(--c);display:flex;align-items:center;font:900 clamp(12px,2.6vh,22px) Kanit,sans-serif;color:#fff;letter-spacing:.3em;white-space:nowrap;text-shadow:0 0 6px #000,0 0 2px #000}.dgr .tp span{animation:dgrRun 2.6s linear infinite}.dgr .t1{top:9%;transform:rotate(-3deg)}.dgr .t2{bottom:12%;transform:rotate(-3deg)}.dgr .t2 span{animation-direction:reverse}.dgr .vg{position:absolute;inset:0;box-shadow:inset 0 0 18vh 4vh var(--c);animation:dgrPulse .45s ease-in-out infinite alternate}.dgr b{position:absolute;left:0;right:0;top:40%;text-align:center;font:900 clamp(28px,8vh,74px) Kanit,sans-serif;color:#fff;-webkit-text-stroke:2px var(--c);text-shadow:0 0 18px var(--c),0 0 40px var(--c);animation:dgrPop 2.6s ease forwards}.dgr i{position:absolute;left:0;right:0;top:calc(40% + 9vh);text-align:center;font:700 clamp(12px,2.6vh,22px) Kanit,sans-serif;font-style:normal;color:#ffd76a;letter-spacing:.5em}@keyframes dgrIn{0%{opacity:0}8%{opacity:1}82%{opacity:1}100%{opacity:0}}@keyframes dgrRun{from{transform:translateX(0)}to{transform:translateX(-30%)}}@keyframes dgrPulse{from{opacity:.55}to{opacity:1}}@keyframes dgrPop{0%{transform:scale(2.2);opacity:0}10%{transform:scale(.92);opacity:1}16%{transform:scale(1.04)}22%{transform:scale(1)}100%{transform:scale(1.06)}}";
+        (rt.head || rt).appendChild(st); }
+      const tape = ("⚠ DANGER · อันตราย  ").repeat(14), d = document.createElement("div"); d.className = "dgr"; d.style.setProperty("--c", col);
+      d.innerHTML = "<div class='vg'></div><div class='tp t1'><span>" + tape + "</span></div><div class='tp t2'><span>" + tape + "</span></div><b>" + (a.danger >= 2 ? "โหมดคลั่ง!" : "โหมดอันตราย!") + "</b><i>DANGER MODE</i>";
+      fx.appendChild(d); setTimeout(() => d.remove(), 2700);
+    }
+  }
+  /* signature big move per boss, built like 23:59 (giant prop behind the boss, floor circle, big word, pillar, flash) */
+  const SIGTX = (t, c, px) => glyphTex(t, c, "900 " + (px || 120) + "px Kanit, sans-serif");
+  const SIGFX = {
+    exam(f, fc, hc) { const col = "#ff2a3a", vio = "#9b5bff", cp = fpos(f).add(new THREE.Vector3(0, f.h * .62, -1.4));
+      darken("#1a0030", 2000); flatCircle(midFoes(), "plan", vio, 14, 2.2, { spin: .6, grow: .15 });
+      sprite(shapeTex("paper"), "#ffffff", cp, 8, 1.9, null, { spinZ: .25 }); sprite(SIGTX("F", col), "#ffffff", cp, 5.5, 1.9, null, { grow: .3 });
+      sprite(SIGTX("F", col), "#ffffff", hc.clone().add(new THREE.Vector3(0, 7, 0)), 5, .7, null, { to: hc, delay: .9 });
+      bigText("เกรด F", col, "m"); pillar(FRONT, col, 2, 12, 1.2, 1); shock(FRONT, col, 6, 1.05); shock(FRONT, vio, 4, 1.15);
+      rain(FRONT, 7, SIGTX("✗", col, 64), "#ffffff", 18, .9, { delay: 1, span: .4, speed: 10 }); setTimeout(() => domFlash(col, .7), 1050); },
+    wallet(f, fc, hc) { const gold = "#ffb02a", pk = "#ff4fb8", cp = fpos(f).add(new THREE.Vector3(0, f.h * .62, -1.4));
+      darken("#3a2400", 2000); flatCircle(midFoes(), "num", gold, 14, 2.2, { spin: -.8, grow: .15 });
+      sprite(shapeTex("coin"), "#ffd23a", cp, 7.5, 1.9, null, { spinZ: -3 }); sprite(SIGTX("%", pk), "#ffffff", cp, 4.2, 1.9, null, { grow: .25 });
+      bigText("ทวงหนี้!", gold, "m"); rain(FRONT, 9, shapeTex("coin"), "#ffffff", 50, 1, { normal: true, delay: .8, span: .9, speed: 11, life: 1.3 });
+      shoot(fc, hc, shapeTex("card"), pk, 6, 1.2, { gap: .06, delay: .8 }); pillar(FRONT, gold, 2, 12, 1.2, .95); shock(FRONT, gold, 6, 1); shock(FRONT, pk, 4, 1.1); setTimeout(() => domFlash(gold, .65), 1000); },
+    rumor(f, fc, hc) { const pk = "#ff4fb8", cp = fpos(f).add(new THREE.Vector3(0, f.h * .62, -1.4));
+      darken("#3a0028", 2000); flatCircle(midFoes(), "talk", pk, 14, 2.2, { spin: .7, grow: .15 });
+      sprite(shapeTex("bubble"), pk, cp, 8.5, 1.9, null, { grow: .25 }); sprite(SIGTX("ไวรัล", "#ffffff", 80), "#ffffff", cp, 5, 1.9, null, {});
+      bigText("ไวรัล!", pk, "m"); for (let k = 0; k < 4; k++) shock(FRONT, pk, 3 + k * 2, .8 + k * .15);
+      rain(FRONT, 9, SIGTX("แชร์!", pk, 56), "#ffffff", 22, 1.2, { delay: .85, span: .7, speed: 9 }); rain(FRONT, 8, shapeTex("bubble"), "#ff9ad8", 20, 1, { delay: 1, span: .6, speed: 8 });
+      setTimeout(() => domFlash(pk, .65), 1000); },
+    reaper(f, fc, hc) { const col = "#c43cff", cy = "#3fe0ff", cp = fpos(f).add(new THREE.Vector3(0, f.h * .62, -1.4));
+      darken("#140026", 2000); flatCircle(midFoes(), "num", col, 14, 2.2, { spin: -1.2, grow: .15 });
+      sprite(shapeTex("ringline"), cy, cp, 9, 1.9, null, { spinZ: 2 }); sprite(SIGTX("404", "#ff3b6b", 110), "#ffffff", cp, 6, 1.9, null, { grow: .2 });
+      bigText("ระบบล่ม!", col, "m"); for (let k = 0; k < 3; k++) rain(FRONT, 9, SIGTX(["0", "1", "</>"][k], k === 2 ? cy : col, 64), "#ffffff", 16, .9, { delay: .85 + k * .12, span: .7, speed: 10 });
+      pillar(FRONT, col, 2, 12, 1.2, .95); shock(FRONT, cy, 6, 1); [900, 1050, 1200].forEach((t, k) => setTimeout(() => domFlash(k % 2 ? cy : col, .55), t)); },
+    future(f, fc, hc) { const col = "#3fd6ff", cp = fpos(f).add(new THREE.Vector3(0, f.h * .62, -1.4));
+      darken("#021c2a", 2000); flatCircle(midFoes(), "clock", col, 14, 2.2, { spin: -.6, grow: .15 });
+      sprite(shapeTex("pearl"), col, cp, 8, 1.9, null, { grow: .3 }); sprite(SIGTX("?", "#ffffff", 130), "#ffffff", cp, 5, 1.9, null, { spinZ: .6 });
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; sprite(shapeTex("pearl"), "#bff3ff", cp.clone().add(new THREE.Vector3(Math.cos(a) * 3.2, Math.sin(a) * 3.2, 0)), 1.8, 1.9, null, {}); }
+      bigText("???", col, "m"); shoot(fc, hc, shapeTex("pearl"), col, 10, .7, { gap: .05, delay: .85 }); pillar(FRONT, col, 2, 12, 1.2, .95); shock(FRONT, col, 6, 1); shock(FRONT, "#ffffff", 4, 1.1);
+      setTimeout(() => domFlash(col, .65), 1000); },
+  };
   function updModel(a, u, dt, T, dead) {
     const R = a.mdl, G = R.userData.groups || {}, m = a.mt, s = R.userData.s;
     a.card.visible = false;
@@ -8689,6 +8815,8 @@ window.W3make = function (st, root, cfg) {
     if (G.cape) G.cape.rotation.x = -.04 - Math.sin(T * 1.6) * .05 - (m.atk >= 0 ? .15 * Math.sin(Math.PI * ev(m.atk, 0, 1)) : 0);
     if (G.armR) { G.armR.rotation.z = aR; G.armR.rotation.x = -aRx; }
     if (G.armL) { G.armL.rotation.z = aL; G.armL.rotation.x = -aLx; }
+    if (a.bid && BANIM[a.bid] && m.die < 0) BANIM[a.bid](a, a.parts, T, m, R);
+    if (a.danger) dangerTick(a, T, dt);
     const f = Math.min(1, a.flash || 0), w = Math.min(1, a.wflash || 0), ch = u && u.charge ? .25 + .25 * Math.sin(T * 10) : 0, dim = u && u.brk ? .55 : 1;
     for (const mt of a.mats) { const bk = mt.userData.brk ? .32 : 1; mt.emissive.setRGB(w * .8 + f * .7 + ch, w * .8 + ch * .2, w * .8 + ch * .2); mt.color.setRGB(dim * bk, dim * bk, dim * bk * 1.05); }
   }
@@ -9067,8 +9195,10 @@ window.W3make = function (st, root, cfg) {
       }
     }
   }
-  function enemyFx(i, id, typ, huge) {
+  function enemyFx(i, id, typ, huge, nm) {
     const f = foes[i]; if (!f) return; const fc = chest(f), hc = heroChest();
+    if (huge && SIGFX[id]) { try { SIGFX[id](f, fc, hc); return; } catch (e) { console.warn("sigfx", e); } }
+    if (!huge && nm && MOVEFX[nm]) { try { MOVEFX[nm](f, fc, hc); return; } catch (e) { console.warn("movefx", e); } }
     if (bossFx(i, id, typ, huge, f, fc, hc)) return;
     if (id === "deadline") {
       const col = "#ff3b5c";
@@ -9103,6 +9233,33 @@ window.W3make = function (st, root, cfg) {
   }
 
   function txtTex(t, col, fs) { return glyphTex(t, col, "700 " + (fs || 40) + "px Kanit, sans-serif"); }
+  /* boss3d: one look per named move */
+  const MOVEFX = {
+    "ปากกาแดงจี้งาน": (f, fc, hc) => { shoot(fc, hc, shapeTex("slash"), "#ff3b5c", 3, 1.2, { gap: .06 }); sprite(shapeTex("slash"), "#ff3b5c", hc, 3.2, .45, null, { w: 1.6, rot: .7, delay: .35 }); burst(hc, 20, ["#ff3b5c", "#fff"], { speed: 6, life: .5, delay: .4 }); },
+    "สั่งงานเพิ่ม": (f, fc, hc) => { rain(FRONT, 8, shapeTex("paper"), "#ffffff", 24, .9, { span: .7, speed: 8 }); flatCircle(FRONT, "clock", "#ff3b5c", 7, 1.2, { spin: 1.5 }); },
+    "เข็มนาฬิกาแทงใจ": (f, fc, hc) => { flatCircle(fc, "clock", "#ffd23a", 3, .9, { spin: 6 }); shoot(fc, hc, glyphTex("⟶", "#ffd23a", "800 64px Kanit, sans-serif"), "#ffffff", 2, 1.4, { gap: .12, delay: .25 }); shock(hc, "#ffd23a", 2.2, .55); burst(hc, 16, ["#ffd23a", "#ff3b5c"], { speed: 5, life: .5, delay: .55 }); },
+    "กริ่งเดดไลน์": (f, fc, hc) => { for (let k = 0; k < 3; k++) shock(FRONT, "#ff3b5c", 3 + k * 2, .15 + k * .2); rain(FRONT, 8, glyphTex("!", "#ff3b5c", "800 64px Kanit, sans-serif"), "#ffffff", 14, 1.1, { span: .6, speed: 7, delay: .2 }); bigText("ติ๊ง! ติ๊ง! ติ๊ง!", "#ff3b5c", "s"); },
+    "ข้อสอบปราบเซียน": (f, fc, hc) => { shoot(fc, hc, shapeTex("paper"), "#ffffff", 4, 1.1, { gap: .07 }); burst(hc, 18, ["#9b5bff", "#fff"], { speed: 5, life: .5, delay: .45 }); },
+    "กาผิดทั้งแผ่น": (f, fc, hc) => { flatCircle(FRONT, "plan", "#ff2a3a", 7, 1.2, { spin: -1.5 }); rain(FRONT, 8, glyphTex("✗", "#ff2a3a", "800 64px Kanit, sans-serif"), "#ffffff", 20, 1, { span: .6, speed: 8 }); },
+    "ยางลบลบคะแนน": (f, fc, hc) => { shoot(fc, hc, glyphTex("−10", "#ff6a8a", "800 64px Kanit, sans-serif"), "#ffffff", 3, 1.3, { gap: .1 }); sprite(shapeTex("ringline"), "#ffb6c8", hc, 2.6, .5, null, { delay: .4 }); burst(hc, 22, ["#ffe0e8", "#ff6a8a"], { speed: 4, life: .7, delay: .45 }); },
+    "ดินสอฝนรัว": (f, fc, hc) => { rain(FRONT, 9, glyphTex("✎", "#ffd23a", "800 64px Kanit, sans-serif"), "#ffffff", 26, .9, { span: .5, speed: 11 }); shock(FRONT, "#ffd23a", 5, .6); },
+    "รูดปรื๊ด": (f, fc, hc) => { shoot(fc, hc, shapeTex("card"), "#ff4fb8", 2, 1.4, { gap: .1 }); sprite(shapeTex("slash"), "#ffb02a", hc, 3, .4, null, { w: 1.8, rot: 0, delay: .35 }); burst(hc, 18, ["#ffb02a", "#ff4fb8"], { speed: 6, life: .5, delay: .4 }); },
+    "โปรผ่อนสบาย": (f, fc, hc) => { rain(FRONT, 8, glyphTex("0%", "#ffb02a", "800 64px Kanit, sans-serif"), "#ffffff", 16, 1.1, { span: .6, speed: 7 }); flatCircle(FRONT, "num", "#ffb02a", 7, 1.2, { spin: 1 }); },
+    "ฝนเหรียญดอกเบี้ย": (f, fc, hc) => { rain(FRONT, 9, shapeTex("coin"), "#ffd23a", 30, .8, { span: .7, speed: 10 }); pillar(FRONT, "#ffb02a", 1.6, 8, .9, .3); shock(FRONT, "#ffd23a", 5, .7); },
+    "สัญญาตัวเล็ก": (f, fc, hc) => { shoot(fc, hc, shapeTex("paper"), "#ffffff", 1, 2, {}); shoot(fc, hc, glyphTex("*เงื่อนไข", "#ff4fb8", "800 30px Kanit, sans-serif"), "#ffffff", 3, 1.4, { gap: .1, delay: .2 }); burst(hc, 16, ["#ff4fb8", "#fff"], { speed: 5, life: .5, delay: .5 }); },
+    "เขาว่ากันว่า...": (f, fc, hc) => { shoot(fc, hc, shapeTex("bubble"), "#ff4fb8", 3, 1.3, { gap: .1 }); burst(hc, 14, ["#ff9ad8", "#fff"], { speed: 4, life: .6, delay: .45 }); },
+    "ข่าวลือกระจาย": (f, fc, hc) => { flatCircle(FRONT, "talk", "#ff4fb8", 7, 1.3, { spin: 1.2 }); rain(FRONT, 8, shapeTex("bubble"), "#ff9ad8", 18, 1, { span: .6, speed: 7 }); },
+    "แคปหน้าจอประจาน": (f, fc, hc) => { domFlash("#ffffff", .7); sprite(shapeTex("card"), "#ffffff", hc, 3, .6, null, { delay: .15 }); shoot(fc, hc, glyphTex("📸", "#ffffff", "800 64px Kanit, sans-serif"), "#ffffff", 1, 1.6, {}); burst(hc, 20, ["#fff", "#ff4fb8"], { speed: 5, life: .5, delay: .4 }); },
+    "กดแชร์รัวๆ": (f, fc, hc) => { rain(FRONT, 9, glyphTex("แชร์!", "#ff4fb8", "800 40px Kanit, sans-serif"), "#ffffff", 18, 1.2, { span: .6, speed: 8 }); for (let k = 0; k < 3; k++) shock(FRONT, "#ff4fb8", 2.5 + k * 1.8, .2 + k * .18); },
+    "ยิงไวรัส": (f, fc, hc) => { ["0", "1", "0", "1", "</>"].forEach((t, k) => shoot(fc, hc, glyphTex(t, k % 2 ? "#3fe0ff" : "#c43cff"), "#ffffff", 1, .8, { delay: k * .05 })); burst(hc, 20, ["#c43cff", "#3fe0ff", "#fff"], { speed: 6, life: .5, delay: .4 }); },
+    "หน้าจอปลอม": (f, fc, hc) => { rain(FRONT, 8, glyphTex("ERROR", "#ff3b6b", "800 34px Kanit, sans-serif"), "#ffffff", 10, 1.4, { span: .5, speed: 6 }); flatCircle(FRONT, "num", "#3fe0ff", 7, 1.2, { spin: 2 }); },
+    "กวาดไฟล์ทิ้ง": (f, fc, hc) => { sprite(shapeTex("slash"), "#c43cff", hc, 4.2, .5, null, { w: 2.2, rot: -.4, delay: .2 }); shoot(fc, hc, glyphTex("DEL", "#ff3b6b", "800 64px Kanit, sans-serif"), "#ffffff", 2, 1.4, { gap: .12 }); burst(hc, 26, ["#c43cff", "#ff3b6b", "#fff"], { speed: 7, life: .5, delay: .45 }); },
+    "ข้อมูลรั่วไหล": (f, fc, hc) => { pillar(FRONT, "#3fe0ff", 1.8, 9, 1, .2); rain(FRONT, 9, glyphTex("{ }", "#3fe0ff", "800 64px Kanit, sans-serif"), "#ffffff", 18, 1, { span: .6, speed: 9 }); },
+    "หมอกความไม่แน่นอน": (f, fc, hc) => { darken("#06243a", 1100); rain(FRONT, 9, shapeTex("pearl"), "#3fd6ff", 20, 1, { span: .8, speed: 5 }); flatCircle(FRONT, "num", "#3fd6ff", 8, 1.4, { spin: .8 }); },
+    "คำถามที่ยังไม่มีคำตอบ": (f, fc, hc) => { shoot(fc, hc, glyphTex("?", "#3fd6ff", "800 64px Kanit, sans-serif"), "#ffffff", 4, 1.3, { gap: .08 }); burst(hc, 16, ["#3fd6ff", "#fff"], { speed: 5, life: .6, delay: .45 }); },
+    "ทางแยกร้อยทาง": (f, fc, hc) => { for (let k = 0; k < 4; k++) sprite(shapeTex("slash"), "#3fd6ff", FRONT, 6, .6, null, { w: 3, rot: k * .8, delay: k * .1 }); flatCircle(FRONT, "plan", "#3fd6ff", 8, 1.3, { spin: -1 }); shock(FRONT, "#bff3ff", 6, .6); },
+    "เงาความกังวล": (f, fc, hc) => { darken("#000814", 900); shoot(fc, hc, shapeTex("hand"), "#2a3d6a", 2, 2.2, { gap: .15 }); burst(hc, 18, ["#3fd6ff", "#1a2b4a"], { speed: 4, life: .7, delay: .5 }); },
+  };
   function bossFx(i, id, typ, huge, f, fc, hc) {
     if (id === "exam") {
       const col = "#ff2a3a", vio = "#9b5bff";
@@ -9174,6 +9331,25 @@ window.W3make = function (st, root, cfg) {
       }
       return true;
     }
+    if (id === "reaper") {
+      const col = "#c43cff", cy = "#3fe0ff";
+      if (huge) {
+        darken("#1a0033", 1800); flatCircle(FRONT, "num", col, 10, 1.8, { spin: -2, grow: .2 });
+        for (let k = 0; k < 3; k++) rain(FRONT, 9, glyphTex(["0", "1", "</>"][k], k === 2 ? cy : col), "#ffffff", 16, .9, { delay: k * .15, span: .7, speed: 9 });
+        shoot(fc, hc, glyphTex("404", "#ff3b6b", "800 64px Kanit, sans-serif"), "#ffffff", 5, 1.6, { gap: .07 });
+        pillar(FRONT, col, 1.9, 11, 1.1, .7); shock(FRONT, col, 6, .9); shock(FRONT, cy, 4, 1.05);
+        bigText("ระบบล่ม!", col, "s"); setTimeout(() => domFlash("#c43cff", .6), 900);
+      } else if (typ === "all") {
+        flatCircle(FRONT, "num", cy, 7, 1.3, { spin: 2 });
+        rain(FRONT, 8, glyphTex("</>", cy), "#ffffff", 22, .8, { span: .6, speed: 8 });
+        rain(FRONT, 8, glyphTex("ERROR", "#ff3b6b", "800 34px Kanit, sans-serif"), "#ffffff", 8, 1.4, { delay: .3, span: .5, speed: 6 });
+      } else {
+        ["0", "1", "0", "1", "</>"].forEach((t, k) => shoot(fc, hc, glyphTex(t, k % 2 ? cy : col), "#ffffff", 1, .8, { delay: k * .05 }));
+        sprite(shapeTex("slash"), col, hc, 3, .4, null, { w: 1.5, rot: -.6, delay: .35 }); burst(hc, 22, [col, cy, "#fff"], { speed: 6, life: .5, delay: .4 });
+      }
+      return true;
+    }
+    if (id === "vmon") { shoot(fc, hc, glyphTex("ERROR", "#ff3b6b", "800 34px Kanit, sans-serif"), "#ffffff", 3, 1.1, { gap: .08 }); burst(hc, 12, ["#3fe0ff", "#fff"], { speed: 4, life: .5, delay: .4 }); return true; }
     if (id === "orb1" || id === "orb4") {
       for (let k = 0; k < 4; k++) sprite(shapeTex("ringline"), "#5ff2e6", fc.clone().lerp(hc, k * .25), 1.1, .5, null, { grow: 2, delay: k * .08 });
       return true;
@@ -9276,7 +9452,7 @@ window.W3make = function (st, root, cfg) {
     partBreak(i, names) { const a = foes[i]; if (!a) return; a.flash = 1.2; a.wflash = 1.2; shakeT = .35; stopT = .1;
       if (a.mdl) a.mdl.traverse(o => { if (o.isMesh && names.includes(o.name) && o.material && o.material.userData) { o.material.userData.brk = 1; const p = new THREE.Vector3(); o.getWorldPosition(p); burst(p, 36, ["#ffd76a", "#ffffff", "#ff5a5a"], { shard: true, speed: 6, life: 1.1, size: .22, g: 6, spread: .6 }); } });
       else burst(chest(a), 36, ["#ffd76a", "#ffffff"], { shard: true, speed: 6, life: 1.1, size: .22, g: 6 }); },
-    phase(i) { const a = foes[i]; if (!a) return; a.glow = 2; if (a.mt) a.mt.ph = 0; burst(chest(a), 40, [a.tint.getStyle(), "#ffd76a", "#ffffff"], { speed: 3, life: 1.2, size: .28, up0: 1, spread: a.h * .4 }); },
+    phase(i) { const a = foes[i]; if (!a) return; a.glow = 2; try { dangerCine(a); } catch (e) { console.warn("danger", e); } if (a.mt) a.mt.ph = 0; burst(chest(a), 40, [a.tint.getStyle(), "#ffd76a", "#ffffff"], { speed: 3, life: 1.2, size: .28, up0: 1, spread: a.h * .4 }); },
     healP(i) { const a = party[i]; if (!a || EZF) return; a.glow = 1.2; burst(chest(a), 14, ["#7dffb0", "#ffffff"], { speed: 1.6, life: 1, size: .22, up0: 1.2 }); },
     home() { home(); },
     end() { curId = null; goalPos.set(1, 4.2, 15.5); goalLook.set(1.4, 1.4, -.5); camK = 1.2; orbit = null; },
@@ -9703,7 +9879,7 @@ window.FQB_UI2=1;window.FQB_MODELS={"deadline": {"url": "raja2.json", "prefix": 
       mech: "countdown",
       wave: [
         { id: "pile", n: "กองการบ้านโมโห", img: "m_pile", h: 2.5, col: "#9b6bff", hp: 1700, tg: 30, atk: 200, spd: 88, wk: ["สื่อสาร", "วางแผน", "ช่าง", "ผู้นำ"], mv: [["ทับถมลงมา", "one", 1.3]] },
-        { id: "deadline", n: "ราชา 23:59", img: "boss_raja", h: 4.5, col: "#ff3b5c", hp: 4600, tg: 90, atk: 290, spd: 100, wk: ["วางแผน", "ตัวเลข", "ช่าง"], boss: 1, mv: [["ปากกาแดงจี้งาน", "one", 1.6], ["สั่งงานเพิ่ม", "all", .8]] },
+        { id: "deadline", n: "ราชา 23:59", img: "boss_raja", h: 4.5, col: "#ff3b5c", hp: 4600, tg: 90, atk: 290, spd: 100, wk: ["วางแผน", "ตัวเลข", "ช่าง"], boss: 1, mv: [["ปากกาแดงจี้งาน", "one", 1.6], ["สั่งงานเพิ่ม", "all", .8], ["เข็มนาฬิกาแทงใจ", "one", 1.5], ["กริ่งเดดไลน์", "all", .75]] },
         { id: "ping", n: "กระดิ่งแจ้งเตือน", img: "m_bell", h: 1.7, fly: .9, col: "#5fe1ff", hp: 1400, tg: 30, atk: 180, spd: 122, wk: ["สื่อ", "สื่อสาร", "ดิจิทัล"], mv: [["ดังไม่หยุด", "one", 1.1], ["@ทุกคน", "all", .55]] }],
       win: { v: { D: 1, R: 1 }, t: "ส่งรายงานทันก่อนเที่ยงคืน!" }, lose: { v: { D: -1 }, t: "ปั่นไม่ทัน... ส่งช้าไปนิด" },
       lesson: "แบ่งงานตั้งแต่เนิ่นๆ แล้วเดดไลน์จะไม่น่ากลัว"
@@ -9715,7 +9891,7 @@ window.FQB_UI2=1;window.FQB_MODELS={"deadline": {"url": "raja2.json", "prefix": 
       mech: "quiz",
       wave: [
         { id: "pen1", n: "ดินสอ 2B", img: "b_pencil", h: 2.3, fly: .5, col: "#ffd23a", hp: 1300, tg: 30, atk: 190, spd: 115, wk: ["สื่อสาร", "สื่อ", "ช่าง"], mv: [["จิ้มกระดาษ", "one", 1.1], ["ฝนรัวๆ", "one", 1.3]] },
-        { id: "exam", n: "ปีศาจกระดาษคำตอบ", img: "b_exam", h: 4.2, col: "#9b5bff", hp: 5000, tg: 100, atk: 300, spd: 100, wk: ["วางแผน", "ตัวเลข", "ดิจิทัล"], boss: 1, mv: [["ข้อสอบปราบเซียน", "one", 1.6], ["กาผิดทั้งแผ่น", "all", .85]] },
+        { id: "exam", n: "ปีศาจกระดาษคำตอบ", img: "b_exam", h: 4.2, col: "#9b5bff", hp: 5000, tg: 100, atk: 300, spd: 100, wk: ["วางแผน", "ตัวเลข", "ดิจิทัล"], boss: 1, mv: [["ข้อสอบปราบเซียน", "one", 1.6], ["กาผิดทั้งแผ่น", "all", .85], ["ยางลบลบคะแนน", "one", 1.5], ["ดินสอฝนรัว", "all", .75]] },
         { id: "pen2", n: "ดินสอ 2B", img: "b_pencil", h: 2.3, fly: .5, col: "#ffd23a", hp: 1300, tg: 30, atk: 190, spd: 108, wk: ["สื่อสาร", "สื่อ", "ช่าง"], mv: [["ฝนรัวๆ", "one", 1.3], ["จิ้มกระดาษ", "one", 1.1]] }],
       win: { v: { K: 1, D: 1 }, t: "ทำข้อสอบได้ครบทุกข้อ!" }, lose: { v: { K: -1 }, t: "หมดเวลาสอบ... บางข้อยังว่าง" },
       lesson: "อ่านโจทย์ให้ดีก่อนตอบ ใช้วิธีที่ตรงกับคำถาม ไม่ใช่วิธีที่ถนัดที่สุด"
@@ -9727,7 +9903,7 @@ window.FQB_UI2=1;window.FQB_MODELS={"deadline": {"url": "raja2.json", "prefix": 
       mech: "interest",
       wave: [
         { id: "card", n: "บัตรผ่อน 0%", img: "b_card", h: 1.9, fly: .7, col: "#ff5fa8", hp: 1300, tg: 30, atk: 180, spd: 112, wk: ["ตัวเลข", "สื่อสาร", "ดิจิทัล"], mv: [["รูดซื้อเพลิน", "one", 1.1]] },
-        { id: "wallet", n: "ราชาผ่อนศูนย์", img: "b_wallet", h: 4.0, col: "#ff3f9a", hp: 4800, tg: 90, atk: 165, spd: 96, wk: ["ตัวเลข", "วางแผน", "ช่าง", "ผู้นำ"], boss: 1, mv: [["รูดปรื๊ด", "one", 1.5], ["โปรผ่อนสบาย", "all", .8]] },
+        { id: "wallet", n: "ราชาผ่อนศูนย์", img: "b_wallet", h: 4.0, col: "#ff3f9a", hp: 4800, tg: 90, atk: 165, spd: 96, wk: ["ตัวเลข", "วางแผน", "ช่าง", "ผู้นำ"], boss: 1, mv: [["รูดปรื๊ด", "one", 1.5], ["โปรผ่อนสบาย", "all", .8], ["ฝนเหรียญดอกเบี้ย", "all", .75], ["สัญญาตัวเล็ก", "one", 1.5]] },
         { id: "tag", n: "ป้ายลดราคา", img: "b_tag", h: 2.1, fly: .5, col: "#ffd76a", hp: 1400, tg: 30, atk: 170, spd: 104, wk: ["วางแผน", "สื่อ", "ช่าง"], mv: [["ลดแรงวันนี้วันเดียว!", "all", .5], ["ล่อตาล่อใจ", "one", 1.1]] }],
       win: { v: { M: 1, D: 1 }, t: "ไม่โดนโปรผ่อนหลอก เงินเก็บยังอยู่ครบ!" }, lose: { v: { M: -1 }, t: "เผลอกดผ่อนไปหนึ่งชิ้น... ดอกเบี้ยตามมา" },
       lesson: "0% ไม่ได้แปลว่าฟรี ค่างวดเล็กๆ หลายก้อนรวมกันก็เป็นหนี้ก้อนใหญ่"
@@ -9739,7 +9915,7 @@ window.FQB_UI2=1;window.FQB_MODELS={"deadline": {"url": "raja2.json", "prefix": 
       mech: "rumor",
       wave: [
         { id: "fake", n: "ราชินีข่าวลือ ?", img: "b_rumor", h: 3.5, col: "#ff3fd0", hp: 700, tg: 20, atk: 150, spd: 104, wk: ["สื่อ", "สื่อสาร", "ดิจิทัล", "ผู้นำ"], fake: 1, mv: [["แชร์ต่อ!", "one", 1.0]] },
-        { id: "rumor", n: "ราชินีข่าวลือ ?", img: "b_rumor", h: 3.5, col: "#ff3fd0", hp: 5000, tg: 100, atk: 270, spd: 100, wk: ["สื่อ", "สื่อสาร", "ดิจิทัล", "ผู้นำ"], boss: 1, mv: [["เขาว่ากันว่า...", "one", 1.5], ["ข่าวลือกระจาย", "all", .8]] },
+        { id: "rumor", n: "ราชินีข่าวลือ ?", img: "b_rumor", h: 3.5, col: "#ff3fd0", hp: 5000, tg: 100, atk: 270, spd: 100, wk: ["สื่อ", "สื่อสาร", "ดิจิทัล", "ผู้นำ"], boss: 1, mv: [["เขาว่ากันว่า...", "one", 1.5], ["ข่าวลือกระจาย", "all", .8], ["แคปหน้าจอประจาน", "one", 1.5], ["กดแชร์รัวๆ", "all", .75]] },
         { id: "fake", n: "ราชินีข่าวลือ ?", img: "b_rumor", h: 3.5, col: "#ff3fd0", hp: 700, tg: 20, atk: 150, spd: 98, wk: ["สื่อ", "สื่อสาร", "ดิจิทัล", "ผู้นำ"], fake: 1, mv: [["แชร์ต่อ!", "one", 1.0]] }],
       win: { v: { R: 1, B: 1 }, t: "หาต้นตอเจอ ข่าวลือจบที่เรา!" }, lose: { v: { R: -1 }, t: "ข่าวลือไปไกลกว่าที่คิด..." },
       lesson: "ก่อนแชร์ ถามก่อนว่าใครพูด เห็นเองไหม แล้วต้นทางอยู่ไหน"
@@ -9751,7 +9927,7 @@ window.FQB_UI2=1;window.FQB_MODELS={"deadline": {"url": "raja2.json", "prefix": 
       mech: "virus",
       wave: [
         { id: "vmon", n: "จอไวรัส", img: "m_vmon", h: 1.6, fly: 1.1, col: "#5fb8ff", hp: 1300, tg: 30, atk: 170, spd: 116, wk: ["ดิจิทัล", "ช่าง", "สื่อ"], mv: [["ป๊อปอัปเด้ง", "one", 1.0], ["ส่งสแปม", "one", 1.1]] },
-        { id: "reaper", n: "ดิจิ-รีปเปอร์", img: "b_reaper", h: 4.0, col: "#d23cff", hp: 5400, tg: 110, atk: 285, spd: 104, wk: ["ดิจิทัล", "ช่าง", "วางแผน"], boss: 1, mv: [["ยิงไวรัส", "one", 1.6], ["หน้าจอปลอม", "all", .7], ["ข้อมูลรั่วไหล", "all", .85]] },
+        { id: "reaper", n: "ดิจิ-รีปเปอร์", img: "b_reaper", h: 4.0, col: "#d23cff", hp: 5400, tg: 110, atk: 285, spd: 104, wk: ["ดิจิทัล", "ช่าง", "วางแผน"], boss: 1, mv: [["ยิงไวรัส", "one", 1.6], ["หน้าจอปลอม", "all", .7], ["กวาดไฟล์ทิ้ง", "one", 1.5], ["ข้อมูลรั่วไหล", "all", .85]] },
         { id: "vmon", n: "จอไวรัส", img: "m_vmon", h: 1.6, fly: 1.1, col: "#5fb8ff", hp: 1300, tg: 30, atk: 170, spd: 110, wk: ["ดิจิทัล", "ช่าง", "สื่อ"], mv: [["ส่งสแปม", "one", 1.1], ["ป๊อปอัปเด้ง", "one", 1.0]] }],
       win: { v: { A: 1, D: 1 }, t: "กำจัดไวรัสได้หมด ระบบกลับมาปลอดภัย!" }, lose: { v: { A: -1 }, t: "ไวรัสยังวนอยู่ในระบบ... ต้องสำรองข้อมูลแล้วลองใหม่" },
       lesson: "อย่ากดลิงก์หรือหน้าจอที่ดูน่าสงสัย อัปเดตระบบและสำรองข้อมูลไว้เสมอ"
@@ -9763,7 +9939,7 @@ window.FQB_UI2=1;window.FQB_MODELS={"deadline": {"url": "raja2.json", "prefix": 
       mech: "mirror",
       wave: [
         { id: "orb1", n: "ทางเลือก ปวส.", img: "b_orb1", h: 1.7, fly: 1.2, col: "#5ff2e6", hp: 1300, tg: 30, atk: 160, spd: 110, wk: ["วางแผน", "ตัวเลข", "ช่าง"], mv: [["ภาพฝันลอยมา", "one", 1.0]] },
-        { id: "future", n: "อนาคตที่มองไม่เห็น", img: "b_future", h: 4.0, col: "#5ff2e6", hp: 5600, tg: 110, atk: 290, spd: 102, wk: [], boss: 1, mv: [["หมอกความไม่แน่นอน", "all", .8], ["คำถามที่ยังไม่มีคำตอบ", "one", 1.5]] },
+        { id: "future", n: "อนาคตที่มองไม่เห็น", img: "b_future", h: 4.0, col: "#5ff2e6", hp: 5600, tg: 110, atk: 290, spd: 102, wk: [], boss: 1, mv: [["หมอกความไม่แน่นอน", "all", .8], ["คำถามที่ยังไม่มีคำตอบ", "one", 1.5], ["ทางแยกร้อยทาง", "all", .75], ["เงาความกังวล", "one", 1.5]] },
         { id: "orb4", n: "ทางเลือก ธุรกิจ", img: "b_orb4", h: 1.7, fly: 1.2, col: "#5ff2e6", hp: 1300, tg: 30, atk: 160, spd: 106, wk: ["สื่อสาร", "ดิจิทัล", "ผู้นำ", "สื่อ"], mv: [["ภาพฝันลอยมา", "one", 1.0]] }],
       win: { v: { A: 1, B: 1 }, t: "มองเห็นทางของตัวเองแล้ว!" }, lose: { v: { A: -1 }, t: "ยังลังเลอยู่... แต่ทางยังเปิดอยู่เสมอ" },
       lesson: "ไม่มีทางไหนถูกที่สุด มีแต่ทางที่เราเลือกเอง แล้วรับผิดชอบมันให้ดี"
@@ -10341,6 +10517,7 @@ window.FQB_UI2=1;window.FQB_MODELS={"deadline": {"url": "raja2.json", "prefix": 
           await banner(f.n + ": ล็อกระบบ! " + v.map(p => p.n).join(", ") + " ใช้สกิลไม่ได้ 1 เทิร์น"); SFX.warn(); W("mech", "lock", i);
           m = ["ล็อกระบบ", "one", 1.2]; huge = true; f.charge = 0;
         }
+        else if (f.boss && B.mech == "rumor" && f.tn % 4 == 3) { m = ["ข่าวลือไวรัล!", "all", BZ && f.ph >= 2 ? 1.4 : 1.2]; huge = true; f.charge = 0; }
         else if (m) { }
         else { m = f.mv[f.mi % f.mv.length]; f.mi++;
           if (f.boss && B.mech == "virus") {
@@ -10361,7 +10538,7 @@ window.FQB_UI2=1;window.FQB_MODELS={"deadline": {"url": "raja2.json", "prefix": 
         if (BZ && f.boss && B.mech == "countdown" && f.ph >= 2 && m[1] == "one" && !huge) { mult *= 1.2 / m[2]; targets.forEach(p => { if (p.buf > 0) { p.buf = 0; setTimeout(() => pop(pcEl(party.indexOf(p)), "บัฟถูกลบ", "", "#ff8a8a"), 300); } }); }
         if (BZ && f.boss && B.mech == "mirror" && f.ph >= 3 && !f.allies) { f.allies = 1; const out = HX.filter(h => UNL.includes(h.id) && !party.some(p => p.id == h.id)).slice(0, 3); for (const h of out) { const dmg = Math.round(f.mhp * .04); f.hp = Math.max(1, f.hp - dmg); await banner(h.n + " มาช่วย! “ไม่ได้มาคนเดียว”"); W("hitFoe", i, true); pop(foeEl(i), dmg, "w", TC[h.t]); draw(); await sleep(450); } }
         if (BZ && B.mech == "rumor") { const LIES = ["เห็นเขาแอบลอกงาน!", "ได้ข่าวว่าจะโดนรีไทร์", "เขาว่าอาจารย์เกลียดห้องเรา", "ใครๆ ก็รู้กันหมดแล้ว", "มีคนเห็นในกลุ่มลับ"]; pop(foeEl(i), f.fake ? "“" + LIES[(f.tn + i) % LIES.length] + "”" : "“ได้ยินมาว่า… ห้องเราโดนตัดคะแนน”", "", "#ff9ad8"); }
-        await banner(f.n + ": " + m[0]); fx(foeEl(i), "lungeE"); W("foeLunge", i, m[1] == "all" ? -1 : party.indexOf(targets[0])); W("enemyFx", i, f.id, m[1], huge); await sleep(huge && W3 ? 1150 : (W3 ? 520 : 320));
+        await banner(f.n + ": " + m[0]); fx(foeEl(i), "lungeE"); W("foeLunge", i, m[1] == "all" ? -1 : party.indexOf(targets[0])); W("enemyFx", i, f.id, m[1], huge, m[0]); await sleep(huge && W3 ? 1150 : (W3 ? 520 : 320));
         const RD = DEEP && alive(party).find(q => perm(q, "redirect"));
         targets.forEach(p => { let d = Math.round(f.atk * m[2] * mult * (dn ? .75 : 1) * (DEEP ? SYS.defK(ELV) / (SYS.defK(ELV) + p.def) : 1000 / (1000 + p.def)) * (.9 + Math.random() * .2) / k); if (DEEP) d = Math.min(d, Math.round(p.mhp * .8)); if (RD && RD !== p && RD.hp > 0) { const tk = Math.round(d * +perm(RD, "redirect").v); d -= tk; const rs = Math.min(RD.shd || 0, tk); RD.shd -= rs; RD.hp = Math.max(1, RD.hp - (tk - rs)); setTimeout(() => pop(pcEl(party.indexOf(RD)), "รับแทน " + tk, "", "#9fc4ff"), 150); } p.hitT = 1; const el = pcEl(party.indexOf(p)); let dd = d; p.shd0 = p.shd > 0; if (p.shd > 0) { const a = Math.min(p.shd, dd); p.shd -= a; dd -= a; if (a) setTimeout(() => pop(el, "โล่กัน " + a, "h", "#9fc4ff"), 120); } p.hp = Math.max(0, p.hp - dd); if (p.hp <= 0 && p.guts > 0) { p.guts = 0; p.hp = Math.round(p.mhp * .25); setTimeout(() => pop(el, "ใจสู้! ลุกขึ้นมาอีกครั้ง", "w", "#ff9ab0"), 300); } if (DEEP && p.shd0 && p.shd <= 0) evQ.push(["shdBreak", p, i]); if (DEEP && p.hp > 0 && p.hp < p.mhp * .5) evQ.push(["selfLow", p, i]); if (p.hp <= 0) { downs++; stat0.fallen.push(p.id); } if (DEEP && p.hp > 0 && (f.boss || m[1] == "all") && Math.random() < (f.ph == 2 ? .45 : .3)) { p.str = 2; setTimeout(() => pop(el, "เครียด −20% โจมตี", "", "#ff8a5c"), 260); } gain(p, 10); W("hitP", party.indexOf(p)); fx(el.parentElement, "hit"); pop(el, dd); });
         if (DEEP) { for (const p of targets) { if (p.hp > 0 && p.cnt > 0 && f.hp > 0) { await sleep(200); await banner(p.n + " สวนกลับ!"); hitFoe(i, p, p.cntM || .8, 15); W("hitFoe", i, false); evQ.push(["countered", p, i]); draw(); await sleep(250); } } await flushEv(); }
